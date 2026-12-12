@@ -3527,8 +3527,14 @@ function revive(){
   player.maxHp=100+(G.villageLv-1)*20;player.hp=player.maxHp;player.calmT=0;
   player.x=860;player.y=775;player.vx=0;player.vy=0;player.scareT=0;player.swingT=-1;player.atkCd=0.4;
   player.inv=3;player.hurtT=0;hpShown=player.hp;
-  bears.forEach(function(b){var d=Math.hypot(b.x-player.x,b.y-player.y);
-    if(d<460&&!b.dead){var a=Math.atan2(b.y-player.y,b.x-player.x);b.x=player.x+Math.cos(a)*460;b.y=player.y+Math.sin(a)*460;b.stun=1.5;b.windT=0;}});
+  if(fenceBroken){fenceBroken=false;fenceHp=Math.max(fenceHp,60);}
+  bears.forEach(function(b){if(b.dead)return;var d=Math.hypot(b.x-player.x,b.y-player.y);
+    var inC=insideCamp(b.x,b.y);
+    if(d<700||inC){var a=Math.atan2(b.y-player.y,b.x-player.x);if(inC&&d>=700)a=Math.atan2(b.y-775,b.x-860);
+      var R=inC?Math.max(d,0)+0:700;
+      if(inC){b.x=860+Math.cos(a)*Math.max(520,Math.hypot(b.x-860,b.y-775));b.y=775+Math.sin(a)*Math.max(520,Math.hypot(b.x-860,b.y-775));}
+      else{b.x=player.x+Math.cos(a)*700;b.y=player.y+Math.sin(a)*700;}
+      b.stun=3;b.windT=0;b.atkCd=3;}});
   cam.x=player.x;cam.y=player.y;
   state='playing';
 }
