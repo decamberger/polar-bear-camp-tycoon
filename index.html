@@ -3601,15 +3601,14 @@ var pots=[];
 var _killBear2=killBear;
 killBear=function(b){
   _killBear2(b);
-  var n=b.boss?3:1;
-  for(var i=0;i<n;i++)pots.push({x:b.x+rand(-30,30),y:b.y+rand(0,24),z:0,vz:rand(260,340),vx:rand(-90,90),vy:rand(-30,60),t:0,life:30});
+  pots.push({x:b.x+rand(-30,30),y:b.y+rand(0,24),z:0,vz:rand(260,340),vx:rand(-90,90),vy:rand(-30,60),t:0,life:60,big:!!b.boss});
 };
 function updatePots(dt){
   for(var i=pots.length-1;i>=0;i--){var q=pots[i];q.t+=dt;
     if(q.z>0||q.vz>0){q.vz-=900*dt;q.z+=q.vz*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=0.97;q.vy*=0.97;if(q.z<0){q.z=0;q.vz=0;}}
     var d=Math.hypot(q.x-player.x,q.y-player.y);
     if(d<92&&q.z<30&&player.hp<player.maxHp+0.1&&state==='playing'){
-      var heal=Math.round(player.maxHp*0.3);
+      var heal=Math.round(player.maxHp*(q.big?0.6:0.3));
       player.hp=Math.min(player.maxHp,player.hp+heal);
       floatText(player.x,player.y-116,'+'+heal+' HP','#7be08c',26);
       try{SFX.pop();}catch(e){}
@@ -3621,6 +3620,7 @@ function drawPots(){
   pots.forEach(function(q){
     if(q.life-q.t<5&&Math.floor(timeNow*10)%2===0)return;
     var bob=Math.sin(timeNow*4+q.x)*3,y=q.y-q.z-12+bob;
+    ctx.save();if(q.big){ctx.translate(q.x,q.y);ctx.scale(1.4,1.4);ctx.translate(-q.x,-q.y);}
     ctx.fillStyle='rgba(60,100,150,0.28)';ctx.beginPath();ctx.ellipse(q.x,q.y+6,13,4.5,0,0,6.2832);ctx.fill();
     var g=ctx.createRadialGradient(q.x,y-4,2,q.x,y-4,34);g.addColorStop(0,'rgba(255,120,140,0.5)');g.addColorStop(1,'rgba(255,120,140,0)');
     ctx.fillStyle=g;ctx.beginPath();ctx.arc(q.x,y-4,34,0,6.2832);ctx.fill();
@@ -3630,7 +3630,7 @@ function drawPots(){
     ctx.beginPath();ctx.moveTo(q.x-4,y-14);ctx.lineTo(q.x-4,y-8);ctx.bezierCurveTo(q.x-15,y-4,q.x-13,y+12,q.x,y+12);ctx.bezierCurveTo(q.x+13,y+12,q.x+15,y-4,q.x+4,y-8);ctx.lineTo(q.x+4,y-14);ctx.closePath();ctx.fill();ctx.stroke();
     ctx.fillStyle='#ff4a68';ctx.beginPath();ctx.moveTo(q.x-11,y+1);ctx.bezierCurveTo(q.x-12,y+11,q.x-6,y+11,q.x,y+11);ctx.bezierCurveTo(q.x+8,y+11,q.x+12,y+9,q.x+11,y+1);ctx.closePath();ctx.fill();
     ctx.fillStyle='#fff';ctx.font='900 13px sans-serif';ctx.textAlign='center';ctx.fillText('+',q.x,y+8);
-    ctx.fillStyle='rgba(255,255,255,0.6)';ctx.beginPath();ctx.ellipse(q.x-6,y+1,2,4,0.3,0,6.2832);ctx.fill();});
+    ctx.fillStyle='rgba(255,255,255,0.6)';ctx.beginPath();ctx.ellipse(q.x-6,y+1,2,4,0.3,0,6.2832);ctx.fill();ctx.restore();});
 }
 var _update2=update;
 update=function(dt){_update2(dt);updatePots(dt);};
