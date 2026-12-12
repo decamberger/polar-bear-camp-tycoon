@@ -828,12 +828,12 @@ function update(dt){
               var ka=Math.atan2(player.y-b.y,player.x-b.x);
               player.x+=Math.cos(ka)*110;player.y+=Math.sin(ka)*110;collideWalls(player,24);
               player.scareT=1.1;SFX.thunk(true);snowPuff(player.x,player.y+6,8);
-              hurtPlayer((b.boss?40+blizzN*2:24+blizzN*1.5));}}}
+              hurtPlayer(diffDmg(b.boss));}}}
         if(pd>84*b.s&&b.rearT<=0&&!(b.windT>0)){b.x+=Math.cos(a)*bsp*dt;b.y+=Math.sin(a)*bsp*dt;b.walk+=dt*9;}
         if(Math.abs(prey.x-b.x)>6)b.face=prey.x>b.x?1:-1;
         if(pd<72*b.s&&prey===player){ /* shove, never kill: no failure screen in the ad */
           prey.x+=Math.cos(a)*130*dt;prey.y+=Math.sin(a)*130*dt;
-          hurtPlayer((b.boss?16:10)*dt,true);
+          hurtPlayer(diffDmg(b.boss)*0.4*dt,true);
           if(prey===player&&scareCd<=0){player.scareT=1.1;scareCd=7;}}
       }else{
         b.aggro=false;
@@ -3505,6 +3505,8 @@ padCost=function(p){var c=_padCost0(p);return c===null?null:Math.round(c*1.7/5)*
 
 /* ---------------- player health and death ---------------- */
 var deathT=0,deathLost=0,deathBtn={x:0,y:0,w:0,h:0},hpShown=100;
+/* damage follows the current difficulty: kills and blizzard nights */
+function diffDmg(boss){var k=Math.min(40,G.kills*0.3)+blizzN*2+(blizzOn>0?4:0);return boss?42+k*1.4:22+k;}
 function hurtPlayer(d,soft){
   if(state!=='playing'||player.inv>0&&!soft)return;
   if(player.inv>0)return;
