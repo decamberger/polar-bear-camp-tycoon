@@ -1500,7 +1500,7 @@ function drawFence(){
   ctx.fillStyle='#a9743f';rr(GATE.x-76,GATE.y-110,152,34,8);ctx.fill();
   ctx.strokeStyle='#6e4525';ctx.lineWidth=3;rr(GATE.x-76,GATE.y-110,152,34,8);ctx.stroke();
   ctx.fillStyle='#fff3d6';ctx.font='900 19px "PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif';ctx.textAlign='center';
-  ctx.fillText(G.villageLv>=5?'👑 豪華獵熊小鎮':G.villageLv>=3?'🏘️ 獵熊村莊 Lv.'+G.villageLv:'🐻‍❄️ 獵熊營地',GATE.x,GATE.y-86);
+  ctx.fillText(G.villageLv>=5?'👑 豪華雪原小鎮':G.villageLv>=3?'🏘️ 雪原村莊 Lv.'+G.villageLv:'🐻‍❄️ 雪原營地',GATE.x,GATE.y-86);
   if(G.villageLv>=2){ /* bunting across the gate */
     var cols=['#ff5a5a','#ffd94d','#3ddc5a','#3aa7e8','#ff8ac2'];
     for(var bi=0;bi<11;bi++){var bx=GATE.x-150+bi*30,by=GATE.y-122+Math.sin(bi/10*Math.PI)*16;
@@ -2778,7 +2778,7 @@ function drawGate(){
   gRR(GATE.x-78,GATE.y-116,156,38,11,'#b97c44',2.6);
   ctx.fillStyle='#fff6dc';ctx.font='900 19px "PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif';ctx.textAlign='center';
   ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle='rgba(80,44,16,0.8)';
-  var ttl=G.villageLv>=5?'👑 豪華獵熊小鎮':G.villageLv>=3?'🏘️ 獵熊村莊 Lv.'+G.villageLv:'🐻‍❄️ 獵熊營地';
+  var ttl=G.villageLv>=5?'👑 豪華雪原小鎮':G.villageLv>=3?'🏘️ 雪原村莊 Lv.'+G.villageLv:'🐻‍❄️ 雪原營地';
   ctx.strokeText(ttl,GATE.x,GATE.y-90);ctx.fillText(ttl,GATE.x,GATE.y-90);ctx.lineJoin='miter';
   if(G.villageLv>=2){
     var cols=['#ff5a5a','#ffd94d','#3ddc5a','#3aa7e8','#ff8ac2'],bi,bx,by;
