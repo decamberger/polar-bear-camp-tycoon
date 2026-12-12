@@ -821,7 +821,7 @@ function update(dt){
           if(Math.random()<0.6){b.rearT=0.7;SFX.roar();}}
         var a=Math.atan2(prey.y-b.y,prey.x-b.x),bsp=b.boss?96:82;
         b.atkCd=Math.max(0,(b.atkCd||0)-dt);
-        if(prey===player&&pd<135*b.s&&!(b.windT>0)&&b.atkCd<=0){b.windT=b.windMax=Math.max(0.55,0.85-blizzN*0.04);}
+        if(prey===player&&pd<135*b.s&&!(b.windT>0)&&b.atkCd<=0&&bears.filter(function(o){return o.windT>0;}).length<2){b.windT=b.windMax=Math.max(0.55,0.85-blizzN*0.04);}
         if(b.windT>0){b.windT-=dt;
           if(b.windT<=0){b.windT=0;b.atkCd=3.2;
             if(Math.hypot(player.x-b.x,player.y-b.y)<150*b.s){
@@ -833,7 +833,7 @@ function update(dt){
         if(Math.abs(prey.x-b.x)>6)b.face=prey.x>b.x?1:-1;
         if(pd<72*b.s&&prey===player){ /* shove, never kill: no failure screen in the ad */
           prey.x+=Math.cos(a)*130*dt;prey.y+=Math.sin(a)*130*dt;
-          hurtPlayer(diffDmg(b.boss)*0.4*dt,true);
+          hurtPlayer(Math.min(diffDmg(b.boss)*0.12,6)*dt,true);
           if(prey===player&&scareCd<=0){player.scareT=1.1;scareCd=7;}}
       }else{
         b.aggro=false;
@@ -3506,13 +3506,13 @@ padCost=function(p){var c=_padCost0(p);return c===null?null:Math.round(c*1.7/5)*
 /* ---------------- player health and death ---------------- */
 var deathT=0,deathLost=0,deathBtn={x:0,y:0,w:0,h:0},hpShown=100;
 /* damage follows the current difficulty: kills and blizzard nights */
-function diffDmg(boss){var k=Math.min(40,G.kills*0.3)+blizzN*2+(blizzOn>0?4:0);return boss?42+k*1.4:22+k;}
+function diffDmg(boss){var k=Math.min(40,G.kills*0.3)+blizzN*2+(blizzOn>0?4:0);var d=boss?30+k*0.9:14+k*0.5;return Math.min(d,player.maxHp*0.4);}
 function hurtPlayer(d,soft){
   if(state!=='playing'||player.inv>0&&!soft)return;
   if(player.inv>0)return;
   d=Math.max(0.01,d);
   player.hp-=d;player.calmT=0;
-  if(!soft){player.hurtT=0.45;player.inv=0.7;floatText(player.x,player.y-112,'-'+Math.round(d),'#ff6a5a',28);}
+  if(!soft){player.hurtT=0.45;player.inv=1.2;floatText(player.x,player.y-112,'-'+Math.round(d),'#ff6a5a',28);}
   if(player.hp<=0){player.hp=0;die();}
 }
 function die(){
