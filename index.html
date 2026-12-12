@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
@@ -25,6 +25,7 @@
   #moneyPill{background:linear-gradient(180deg,#69dd7e,#25b544);border:3px solid #14632a;border-radius:999px;
     box-shadow:0 4px 0 rgba(13,74,30,.5),0 9px 16px rgba(23,50,74,.28),inset 0 2px 0 rgba(255,255,255,.5);color:#fff;padding:6px 18px 6px 12px;font-weight:900;font-size:22px;
     display:flex;align-items:center;gap:7px;white-space:nowrap;line-height:1.2;text-shadow:0 2px 0 rgba(0,0,0,.22)}
+  #moneyPill .coin{display:inline-block;width:1.25em;height:1.25em;line-height:1.25em;margin-right:.35em;border-radius:50%;text-align:center;font-weight:900;color:#8a5a00;background:radial-gradient(circle at 35% 30%,#fff3a8,#ffcf3a 60%,#e09a10);box-shadow:inset 0 -2px 0 rgba(0,0,0,.2),0 1px 2px rgba(0,0,0,.3)}
   #moneyPill b{font-variant-numeric:tabular-nums}
   #moneyPill.pop{animation:pop .28s ease}
   @keyframes pop{40%{transform:scale(1.13)}}
@@ -60,7 +61,7 @@
   <div id="joyBase"></div><div id="joyKnob"></div>
 
   <div class="hud">
-    <div id="moneyPill">💵<b id="moneyVal">0</b></div>
+    <div id="moneyPill"><span class="coin">$</span><b id="moneyVal">0</b></div>
   </div>
   <div id="thermo"><div class="deg">-45°</div><div class="tube"><i></i></div><div class="bulb"></div></div>
 
@@ -148,12 +149,12 @@ var woodT=0,coalT=0,fishT=0,thawT=0,raidT=0,rushT=0,rushOn=0,beltT=0;
 var depositBatch=0,woodBatch=0,coalBatch=0,cashBatch=0;
 var STACK_STEP=9.4;
 var WEAPONS=[
-  {name:'木斧',dmg:6,meat:1,swing:0.46},
-  {name:'鐵斧',dmg:9,meat:2,swing:0.42},
-  {name:'鋼鐵雙刃斧',dmg:13,meat:2,swing:0.38},
-  {name:'黃金巨斧',dmg:19,meat:3,swing:0.34},
-  {name:'寒冰水晶斧',dmg:27,meat:4,swing:0.30},
-  {name:'烈焰終極斧',dmg:38,meat:5,swing:0.26}
+  {name:'Wooden Axe',dmg:6,meat:1,swing:0.46},
+  {name:'Iron Axe',dmg:9,meat:2,swing:0.42},
+  {name:'Steel Twin Axe',dmg:13,meat:2,swing:0.38},
+  {name:'Golden Greataxe',dmg:19,meat:3,swing:0.34},
+  {name:'Frost Crystal Axe',dmg:27,meat:4,swing:0.30},
+  {name:'Inferno Axe',dmg:38,meat:5,swing:0.26}
 ];
 var COATS=['#e85d8a','#57b93a','#9a5fd0','#e8a13a','#3ac4b8','#d04a4a','#5a7de8','#f2761f','#3a8fc4'];
 var BUNDLE=5; /* one cash bundle on the back = $5 */
@@ -180,17 +181,17 @@ function newGame(){
   raiders=[];beltItems=[];
   sell={stock:0,cashPile:0};
   pads=[
-    {kind:'lumber', x:612, y:540,icon:'🪵',label:'雇伐木工'},
-    {kind:'weapon', x:612, y:660,icon:'🪓',label:'升級武器'},
-    {kind:'bag',    x:612, y:852,icon:'🎒',label:'擴大背包'},
-    {kind:'turret', x:1108,y:540,icon:'🗼',label:'蓋砲塔'},
-    {kind:'hunter', x:1108,y:660,icon:'🧑',label:'雇獵人'},
-    {kind:'furnace',x:1108,y:756,icon:'🏭',label:'蓋熔爐'},
-    {kind:'grill',  x:1108,y:852,icon:'🔥',label:'烤架升級'},
-    {kind:'village',x:860, y:588,icon:'🏘️',label:'升級村莊'},
-    {kind:'expand', x:1296,y:705,icon:'🔒',label:'擴建營地'},
-    {kind:'belt',   x:1360,y:556,icon:'🎞️',label:'肉排輸送帶',locked:true},
-    {kind:'porter', x:1360,y:680,icon:'🧺',label:'雇搬運工',locked:true}
+    {kind:'lumber', x:612, y:540,icon:'🪵',label:'Hire Lumberjack'},
+    {kind:'weapon', x:612, y:660,icon:'🪓',label:'Upgrade Axe'},
+    {kind:'bag',    x:612, y:852,icon:'🎒',label:'Bigger Backpack'},
+    {kind:'turret', x:1108,y:540,icon:'🗼',label:'Build Turret'},
+    {kind:'hunter', x:1108,y:660,icon:'🧑',label:'Hire Hunter'},
+    {kind:'furnace',x:1108,y:756,icon:'🏭',label:'Build Furnace'},
+    {kind:'grill',  x:1108,y:852,icon:'🔥',label:'Upgrade Grill'},
+    {kind:'village',x:860, y:588,icon:'🏘️',label:'Upgrade Camp'},
+    {kind:'expand', x:1296,y:705,icon:'🔒',label:'Expand Camp'},
+    {kind:'belt',   x:1360,y:556,icon:'🎞️',label:'Steak Conveyor',locked:true},
+    {kind:'porter', x:1360,y:680,icon:'🧺',label:'Hire Porter',locked:true}
   ];
   pads.forEach(function(p){p.paid=0;p.inflightAmt=0;p.popT=0;});
   trees=[];rocks=[];
@@ -249,16 +250,16 @@ function padCost(p){
 function padSub(p){
   switch(p.kind){
     case 'weapon':return 'Lv.'+G.weaponLv;
-    case 'bag':return '容量 '+bagCap();
-    case 'hunter':return '已有 '+G.hunters+' 人';
-    case 'lumber':return '已有 '+G.lumberjacks+' 人';
-    case 'porter':return '已有 '+G.porters+' 人';
-    case 'furnace':return G.furnaceLv?'Lv.'+G.furnaceLv+' 燃料 '+Math.ceil(G.fuel)+'s':'燒煤漲肉價';
-    case 'expand':return '解鎖東邊新區';
-    case 'belt':return '肉自動送櫃檯';
-    case 'grill':return '肉價 $'+steakPrice();
-    case 'turret':return G.turretLv?'Lv.'+G.turretLv:'自動射熊';
-    case 'village':return '村莊 Lv.'+G.villageLv+' → '+(G.villageLv>=5?'MAX':G.villageLv+1);
+    case 'bag':return 'Capacity '+bagCap();
+    case 'hunter':return 'Hired: '+G.hunters;
+    case 'lumber':return 'Hired: '+G.lumberjacks;
+    case 'porter':return 'Hired: '+G.porters;
+    case 'furnace':return G.furnaceLv?'Lv.'+G.furnaceLv+' Fuel '+Math.ceil(G.fuel)+'s':'Burn coal, raise prices';
+    case 'expand':return 'Unlocks the east area';
+    case 'belt':return 'Auto-delivers steak';
+    case 'grill':return 'Price $'+steakPrice();
+    case 'turret':return G.turretLv?'Lv.'+G.turretLv:'Auto-shoots bears';
+    case 'village':return 'Camp Lv.'+G.villageLv+' → '+(G.villageLv>=5?'MAX':G.villageLv+1);
   }
 }
 function padOf(kind){for(var i=0;i<pads.length;i++)if(pads[i].kind===kind)return pads[i];return null;}
@@ -267,24 +268,24 @@ function applyPad(p){
   if(p.kind==='weapon'){G.weaponLv++;player.popT=1;
     floatText(player.x,player.y-130,weapon().name+'！','#ffd94d',30);
     for(var wi=0;wi<18;wi++)sparks(player.x,player.y-58,rand(0,Math.PI*2),1);}
-  if(p.kind==='bag'){G.bagLv++;floatText(p.x,p.y-96,'🎒 背包容量 '+bagCap()+'！','#ffd94d',27);}
-  if(p.kind==='grill'){G.grillLv++;floatText(p.x,p.y-96,'🔥 肉排賣 $'+steakPrice()+'！','#ffd94d',27);}
-  if(p.kind==='hunter'){G.hunters++;addWorker('hunter',p.x,p.y);floatText(p.x,p.y-110,'🧑 獵人加入！出柵欄打熊','#ffd94d',26);}
-  if(p.kind==='lumber'){G.lumberjacks++;addWorker('lumber',p.x,p.y);floatText(p.x,p.y-110,'🪵 伐木工加入！砍樹賣木頭','#ffd94d',26);}
-  if(p.kind==='porter'){G.porters++;addWorker('porter',p.x,p.y);floatText(p.x,p.y-110,'🧺 搬運工加入！撿肉送櫃檯','#ffd94d',26);}
+  if(p.kind==='bag'){G.bagLv++;floatText(p.x,p.y-96,'Backpack capacity '+bagCap()+'!','#ffd94d',27);}
+  if(p.kind==='grill'){G.grillLv++;floatText(p.x,p.y-96,'Steak sells for $'+steakPrice()+'!','#ffd94d',27);}
+  if(p.kind==='hunter'){G.hunters++;addWorker('hunter',p.x,p.y);floatText(p.x,p.y-110,'Hunter joined! Heads out to fight bears','#ffd94d',26);}
+  if(p.kind==='lumber'){G.lumberjacks++;addWorker('lumber',p.x,p.y);floatText(p.x,p.y-110,'Lumberjack joined! Chops trees for wood','#ffd94d',26);}
+  if(p.kind==='porter'){G.porters++;addWorker('porter',p.x,p.y);floatText(p.x,p.y-110,'Porter joined! Carries steak to the counter','#ffd94d',26);}
   if(p.kind==='furnace'){G.furnaceLv++;p.popT=1;
-    floatText(p.x,p.y-110,G.furnaceLv===1?'🏭 熔爐蓋好了！挖煤來燒漲肉價':'🏭 熔爐 Lv.'+G.furnaceLv+'！','#ffd94d',26);}
+    floatText(p.x,p.y-110,G.furnaceLv===1?'Furnace built! Burn coal to raise prices':'Furnace Lv.'+G.furnaceLv+'!','#ffd94d',26);}
   if(p.kind==='belt'){G.belt=true;p.popT=1;
-    floatText(BELTHEAD.x,BELTHEAD.y-90,'🎞️ 輸送帶啟動！肉丟這裡自動送櫃檯','#ffd94d',26);
+    floatText(BELTHEAD.x,BELTHEAD.y-90,'Conveyor online! Drop steak here','#ffd94d',26);
     starBurst(BELTHEAD.x,BELTHEAD.y-30);starBurst(1440,700);starBurst(COUNTER.x,COUNTER.y-60);}
   if(p.kind==='expand'){expandCamp();}
   if(p.kind==='turret'){G.turretLv++;p.popT=1;
-    floatText(p.x,p.y-120,G.turretLv===1?'🗼 砲塔蓋好了！':'🗼 砲塔 Lv.'+G.turretLv+'！','#ffd94d',27);
+    floatText(p.x,p.y-120,G.turretLv===1?'Turret built!':'Turret Lv.'+G.turretLv+'!','#ffd94d',27);
 }
   if(p.kind==='village'){G.villageLv++;p.popT=1;
     [[CAMP.x1+70,CAMP.y1+70],[CAMP.x2-70,CAMP.y1+70],[CAMP.x1+70,CAMP.y2-70],[CAMP.x2-70,CAMP.y2-70],[FIRE.x,FIRE.y-40]]
       .forEach(function(P){starBurst(P[0],P[1]);});
-    floatText(FIRE.x,FIRE.y-150,'🏘️ 村莊 Lv.'+G.villageLv,'#ffd94d',34);
+    floatText(FIRE.x,FIRE.y-150,'Camp Lv.'+G.villageLv,'#ffd94d',34);
     for(var ci=0;ci<2;ci++)spawnCustomer(false);}
   SFX.build();updateHUD();
 }
@@ -297,7 +298,7 @@ function expandCamp(){
   pads.forEach(function(p){if(p.locked)p.locked=false;});
   var ep=padOf('expand');if(ep)ep.done=true;
   [[1230,500],[1360,556],[1360,680],[1440,900],[1360,852]].forEach(function(P){starBurst(P[0],P[1]-30);});
-  floatText(1360,470,'🔓 新區域解鎖！輸送帶・搬運工・釣魚池','#ffd94d',30);
+  floatText(1360,470,'New area unlocked! Conveyor, porters, fishing','#ffd94d',30);
   for(var ci=0;ci<3;ci++)spawnCustomer(false);
 }
 var WORKER_COATS={hunter:['#d63c2f','#7a4fd0','#e87a1f','#1f9d8a','#57a83a'],
@@ -323,7 +324,7 @@ function spawnBearAt(x,y,boss){
   bears.push({x:x,y:y,vx:0,vy:0,hp:hp,maxHp:hp,boss:!!boss,s:boss?2.05:rand(1.38,1.55),
     face:x<860?1:-1,walk:rand(0,9),gx:gx,gy:gy,stun:0,squash:0,rearT:0,roarCd:rand(4,9),
     aggro:false,dead:false,deadT:0});
-  if(boss){SFX.roar();floatText(x,y-190,'🐻‍❄️ 巨熊來了！','#ffd94d',30);}
+  if(boss){SFX.roar();floatText(x,y-190,'A giant bear appears!','#ffd94d',30);}
 }
 function spawnBearEdge(){
   var side=irand(0,2);
@@ -590,13 +591,13 @@ function updateFlyers(dt){
     if(f.t>=1){
       flyers.splice(i,1);
       if(f.kind==='pickMeat'){var ow=f.owner||player;ow.carry.push(f.itemType);SFX.pop();
-        if(ow===player&&carryGoods(player)>=bagCap())floatText(player.x,player.y-120-player.carry.length*4,'🎒 疊滿了！','#ffd94d',23);}
+        if(ow===player&&carryGoods(player)>=bagCap())floatText(player.x,player.y-120-player.carry.length*4,'Backpack full!','#ffd94d',23);}
       else if(f.kind==='pickCash'){
         for(var cb=0;cb<f.amount;cb++)player.carry.push('cash');
         if(f.amount>0){SFX.cashTick();updateHUD(true);}}
       else if(f.kind==='deposit'){
         if(f.itemType==='fish'){sell.cashPile+=fishPrice();G.earned+=fishPrice();G.fishSold++;
-          floatText(COUNTER.x+58,COUNTER.y-100,'🐟 $'+fishPrice(),'#57e878',21);}
+          floatText(COUNTER.x+58,COUNTER.y-100,'Fish $'+fishPrice(),'#57e878',21);}
         else sell.stock++;
         SFX.pop();}
       else if(f.kind==='depositLog'){G.woodCash+=logPrice();G.earned+=logPrice();G.logsSold++;SFX.pop();}
@@ -620,7 +621,7 @@ function thawViking(im){
   im.done=true;G.vikings++;
   addWorker('viking',im.x,im.y+16);
   starBurst(im.x,im.y-70);snowPuff(im.x,im.y-30,30);
-  floatText(im.x,im.y-150,'🪓 維京人解凍了！加入獵熊','#ffd94d',29);
+  floatText(im.x,im.y-150,'Viking thawed! Joins the hunt','#ffd94d',29);
   SFX.roar();SFX.build();
 }
 function takeFromCarry(e,type){
@@ -667,11 +668,11 @@ function killBear(b){
   for(var i=0;i<meats;i++)dropMeat(b.x+rand(-34,34),b.y+rand(-8,18),rand(0,Math.PI*2),true);
   if(b.boss)for(var ci=0;ci<10;ci++)dropItem('cash',b.x+rand(-40,40),b.y,rand(0,Math.PI*2),true);
   snowPuff(b.x,b.y-20,34);starBurst(b.x,b.y-62*b.s);
-  floatText(b.x,b.y-138*b.s,b.boss?'👑 熊王倒下！肉山＋現金爆發！':'🍖 肉山爆發！','#ffd94d',b.boss?32:26);
+  floatText(b.x,b.y-138*b.s,b.boss?'Bear King down! Loot explosion!':'Steak pile!','#ffd94d',b.boss?32:26);
   SFX.roar();SFX.thunk(true);
   if(G.kills>=bossAt){bossAt+=20;
     setTimeout(function(){if(state==='playing'){spawnBearAt(860,150,true);
-      floatText(player.x,player.y-170,'👑 巨熊王壓境！','#ffd94d',32);}},1800);}
+      floatText(player.x,player.y-170,'The Bear King approaches!','#ffd94d',32);}},1800);}
 }
 function hitTree(t,amt,dir,big){
   if(!t.alive)return;
@@ -684,7 +685,7 @@ function hitTree(t,amt,dir,big){
   SFX.thunk(false);
   if(t.hp<=0){t.alive=false;t.respawnT=26;
     for(var i=0;i<4;i++)dropItem('log',t.x,t.y-20,rand(0,Math.PI*2),true);
-    snowPuff(t.x,t.y,20);floatText(t.x,t.y-150,'🪵 樹倒了！木頭滿地','#ffd94d',24);}
+    snowPuff(t.x,t.y,20);floatText(t.x,t.y-150,'Tree down! Logs everywhere','#ffd94d',24);}
 }
 function hitCoal(r,amt,dir,big){
   if(!r.alive)return;
@@ -697,7 +698,7 @@ function hitCoal(r,amt,dir,big){
   SFX.thunk(false);noiseHit(0.06,0.12,2400,'highpass');
   if(r.hp<=0){r.alive=false;r.respawnT=34;
     for(var i=0;i<4;i++)dropItem('coal',r.x,r.y-10,rand(0,Math.PI*2),true);
-    snowPuff(r.x,r.y,16);floatText(r.x,r.y-110,'⬛ 煤礦挖空了！','#ffd94d',23);}
+    snowPuff(r.x,r.y,16);floatText(r.x,r.y-110,'Coal mined out!','#ffd94d',23);}
 }
 function hitRaider(r,amt,dir,big){
   if(r.dead)return;
@@ -707,12 +708,12 @@ function hitRaider(r,amt,dir,big){
   bearScaleHint=0.9;
   var drop=Math.min(3,r.carry.length);
   for(var i=0;i<drop;i++){var ct=r.carry.pop();dropItem(ct==='cash'?'cash':'raw',r.x,r.y-20,dir,true);}
-  if(drop>0)floatText(r.x,r.y-120,'搶回來了！','#57e878',22);
+  if(drop>0)floatText(r.x,r.y-120,'Got it back!','#57e878',22);
   SFX.thunk(big);SFX.grunt();
   if(r.hp<=0){r.dead=true;r.deadT=0;
     r.carry.forEach(function(ct){dropItem(ct==='cash'?'cash':'raw',r.x,r.y-20,rand(0,Math.PI*2),true);});
     r.carry=[];starBurst(r.x,r.y-56);
-    floatText(r.x,r.y-130,'💥 搶肉賊被打跑了！','#ffd94d',26);SFX.roar();}
+    floatText(r.x,r.y-130,'Thief driven off!','#ffd94d',26);SFX.roar();}
 }
 function startSwing(e,target){
   e.swingT=0;e.swingTarget=target;e.hitDone=false;
@@ -946,7 +947,7 @@ function update(dt){
     fishT=0.78;
     launchFly('pickMeat',fishSpot.x+rand(-46,46),fishSpot.y+rand(38,66),null,player,'fish');
     snowPuff(fishSpot.x,fishSpot.y+52,4);SFX.splat();
-    if(Math.random()<0.4)floatText(fishSpot.x,fishSpot.y-40,'🐟 上鉤！','#9fe8ff',21);
+    if(Math.random()<0.4)floatText(fishSpot.x,fishSpot.y-40,'Bite!','#9fe8ff',21);
   }
   /* --- thaw a frozen viking with meat + coal from your back --- */
   thawT-=dt;
@@ -964,8 +965,8 @@ function update(dt){
         launchFly('thaw',tp4.x,tp4.y,im,player,'raw');
       }else if(thawT<-2.5){
         thawT=0;
-        floatText(im.x,im.y-140,'🧊 解凍要 🍖×'+Math.max(0,im.needMeat-im.gotMeat)+
-          ' ⬛×'+Math.max(0,im.needCoal-im.gotCoal),'#9fe8ff',22);
+        floatText(im.x,im.y-140,'Thaw needs Steak ×'+Math.max(0,im.needMeat-im.gotMeat)+
+          ' Coal ×'+Math.max(0,im.needCoal-im.gotCoal),'#9fe8ff',22);
       }
       break;
     }
@@ -983,7 +984,7 @@ function update(dt){
   if(rushOn>0)rushOn-=dt;
   else{rushT-=dt;
     if(rushT<=0){rushT=rand(85,115);rushOn=24;
-      floatText(player.x,player.y-180,'🎉 客人爆量時段！排隊人潮來了','#ffd94d',32);
+      floatText(player.x,player.y-180,'Rush hour! Customers are lining up','#ffd94d',32);
       for(var rci=0;rci<5;rci++)spawnCustomer(false);SFX.build();}}
   raidT-=dt;
   if(raidT<=0){
@@ -991,7 +992,7 @@ function update(dt){
     if(G.sold>=25){
       var nR=irand(2,3);
       for(var rdi=0;rdi<nR;rdi++)spawnRaider();
-      floatText(player.x,player.y-180,'🚨 紅衣搶肉賊來了！守住櫃檯','#ff8a7a',32);
+      floatText(player.x,player.y-180,'Red thief incoming! Guard the counter','#ff8a7a',32);
       SFX.roar();
     }
   }
@@ -1014,7 +1015,7 @@ function update(dt){
     }else{ /* flee north with the loot */
       steer(rd,rd.exitX,86,232,dt);
       if(rd.y<120){raiders.splice(rj,1);
-        floatText(player.x,player.y-150,'😱 肉被搶走了…','#ff8a7a',25);continue;}
+        floatText(player.x,player.y-150,'They stole the steak...','#ff8a7a',25);continue;}
     }
     rd.x=clamp(rd.x,42,WORLD.w-42);rd.y=clamp(rd.y,58,WORLD.h-40);
     collideWalls(rd,16);
@@ -1042,7 +1043,7 @@ function update(dt){
           sell.cashPile+=steakPrice();G.earned+=steakPrice();
           if(c.paidCount%3===1){floatText(COUNTER.x+56,COUNTER.y-96,'$','#3ddc5a',30);SFX.ding();}
           if(Math.random()<0.5)SFX.sizzle();
-          if(c.want<=0){c.checkT=0.55;floatText(c.x,c.y-118,'😋','#a0ffb0',22);}
+          if(c.want<=0){c.checkT=0.55;floatText(c.x,c.y-118,'Yum!','#a0ffb0',22);}
         }
       }
     }
@@ -1333,36 +1334,36 @@ function update(dt){
 function goal(){
   var meat=carryMeat(player),cash=carryCash(player)*BUNDLE;
   var raider=raiders.filter(function(r){return !r.dead;})[0];
-  if(raider)return{x:raider.x,y:raider.y,txt:'🚨 搶肉賊！砍他把肉搶回來'};
+  if(raider)return{x:raider.x,y:raider.y,txt:'Thief! Chop him to get the steak back'};
   if(G.sold===0&&meat<10&&items.length>0){
     var best=items[0],bd=1e9;
     items.forEach(function(it){var d=Math.hypot(it.x-player.x,it.y-player.y);if(d<bd){bd=d;best=it;}});
-    return{x:best.x,y:best.y,txt:'跑過肉排，疊滿背！'};
+    return{x:best.x,y:best.y,txt:'Run over steaks to fill your backpack!'};
   }
   if(carryType(player,'log')>=8)
-    return{x:WOODPAD.x,y:WOODPAD.y,txt:'把木頭送去木材堆賣錢'};
+    return{x:WOODPAD.x,y:WOODPAD.y,txt:'Bring logs to the wood pile to sell'};
   if(carryType(player,'coal')>=4&&G.furnaceLv>0)
-    return{x:FURNACE.x,y:FURNACE.y,txt:'把煤丟進熔爐，肉價大漲！'};
+    return{x:FURNACE.x,y:FURNACE.y,txt:'Throw coal in the furnace to raise prices!'};
   if(meat>=Math.min(10,bagCap())||(meat>0&&G.sold===0))
-    return{x:SELLPAD.x,y:SELLPAD.y,txt:'站上 SELL 墊，肉柱飛上櫃檯賣錢'};
+    return{x:SELLPAD.x,y:SELLPAD.y,txt:'Stand on the SELL pad to sell your steaks'};
   if((sell.cashPile>=25||G.woodCash>=25)&&meat===0)
     return sell.cashPile>=G.woodCash
-      ?{x:CASHPAD.x,y:CASHPAD.y,txt:'跑過藍墊上的現金堆，抱成錢柱'}
-      :{x:WOODCASH.x,y:WOODCASH.y,txt:'木材堆旁邊有現金，抱成錢柱'};
+      ?{x:CASHPAD.x,y:CASHPAD.y,txt:'Run over the cash on the blue pad'}
+      :{x:WOODCASH.x,y:WOODCASH.y,txt:'Grab the cash next to the wood pile'};
   var afford=pads.filter(function(p){var c=padCost(p);return !p.locked&&!p.done&&c!==null&&cash+p.paid>=c;})
     .sort(function(a,b){return padCost(a)-padCost(b);})[0];
   if(afford&&meat===0)
     return{x:afford.x,y:afford.y,txt:afford.kind==='village'
-      ?'踩上中央方格，村莊升級 Lv.'+(G.villageLv+1)+'！'
-      :afford.kind==='expand'?'踩上鎖頭格，擴建營地解鎖新區！'
-      :'踩上虛線格：'+afford.label+' $'+padCost(afford)};
-  if(meat>0)return{x:SELLPAD.x,y:SELLPAD.y,txt:'把肉送去 SELL 賣掉'};
+      ?'Step on the center tile: Camp Lv.'+(G.villageLv+1)+'!'
+      :afford.kind==='expand'?'Step on the lock tile to expand the camp!'
+      :'Step on the dashed tile: '+afford.label+' $'+padCost(afford)};
+  if(meat>0)return{x:SELLPAD.x,y:SELLPAD.y,txt:'Take steaks to SELL'};
   var ice=iceMen.filter(function(im){return !im.done;})[0];
   if(ice&&G.furnaceLv>0&&carryType(player,'coal')===0&&meat===0)
-    return{x:ice.x,y:ice.y,txt:'帶肉和煤去解凍冰封維京人'};
+    return{x:ice.x,y:ice.y,txt:'Bring steak and coal to thaw the frozen Viking'};
   var b=nearestBear(player.x,player.y,1e9);
-  if(b)return{x:b.x,y:b.y,txt:'出柵欄砍北極熊，把牠推回去！'};
-  return{x:GATE.x,y:GATE.y-140,txt:'出柵欄獵熊'};
+  if(b)return{x:b.x,y:b.y,txt:'Go past the fence and fight the bear!'};
+  return{x:GATE.x,y:GATE.y-140,txt:'Head out past the fence to hunt'};
 }
 
 /* ============================================================
@@ -1410,7 +1411,7 @@ function drawGround(vx,vy,vw,vh){
     ctx.beginPath();ctx.ellipse(F.x,F.y+16,54,26,0,0,Math.PI*2);ctx.stroke();
     ctx.fillStyle='rgba(255,255,255,0.28)';
     ctx.beginPath();ctx.ellipse(F.x,F.y+16,54,26,0,0,Math.PI*2);ctx.fill();
-    label(F.x,F.y-34,'🎣 釣魚',18,'#ffffff');
+    label(F.x,F.y-34,'Fishing',18,'#ffffff');
     if(player.fishing===F){
       var bobY=F.y+52+Math.sin(timeNow*6)*4;
       ctx.strokeStyle='rgba(23,50,74,0.7)';ctx.lineWidth=2;
@@ -1500,7 +1501,7 @@ function drawFence(){
   ctx.fillStyle='#a9743f';rr(GATE.x-76,GATE.y-110,152,34,8);ctx.fill();
   ctx.strokeStyle='#6e4525';ctx.lineWidth=3;rr(GATE.x-76,GATE.y-110,152,34,8);ctx.stroke();
   ctx.fillStyle='#fff3d6';ctx.font='900 19px "PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif';ctx.textAlign='center';
-  ctx.fillText(G.villageLv>=5?'👑 豪華雪原小鎮':G.villageLv>=3?'🏘️ 雪原村莊 Lv.'+G.villageLv:'🐻‍❄️ 雪原營地',GATE.x,GATE.y-86);
+  ctx.fillText(G.villageLv>=5?'Grand Snow Town':G.villageLv>=3?'Snow Village Lv.'+G.villageLv:'Snow Camp',GATE.x,GATE.y-86);
   if(G.villageLv>=2){ /* bunting across the gate */
     var cols=['#ff5a5a','#ffd94d','#3ddc5a','#3aa7e8','#ff8ac2'];
     for(var bi=0;bi<11;bi++){var bx=GATE.x-150+bi*30,by=GATE.y-122+Math.sin(bi/10*Math.PI)*16;
@@ -1594,7 +1595,7 @@ function drawWeaponRack(){
   ctx.fillStyle='#8a5a33';rr(x-50,y-62,100,12,5);ctx.fill();rr(x-50,y-16,100,10,5);ctx.fill();
   ctx.save();ctx.translate(x,y-34);ctx.rotate(-0.5);ctx.scale(1.45,1.45);
   drawAxeShape(G.weaponLv);ctx.restore();
-  label(x,y+34,'🪓 '+weapon().name,15,'#ffe9a8');
+  label(x,y+34,weapon().name,15,'#ffe9a8');
 }
 function drawCampfire(){
   var x=FIRE.x,y=FIRE.y;
@@ -1712,7 +1713,7 @@ function drawBelt(){
   rr(BELTHEAD.x-50,BELTHEAD.y-34,100,68,12);ctx.fill();
   ctx.strokeStyle='rgba(255,255,255,'+pulse+')';ctx.lineWidth=4;
   rr(BELTHEAD.x-50,BELTHEAD.y-34,100,68,12);ctx.stroke();
-  label(BELTHEAD.x,BELTHEAD.y-48,'🎞️ 丟肉',17,'#ffd94d');
+  label(BELTHEAD.x,BELTHEAD.y-48,'Drop steak',17,'#ffd94d');
   beltItems.forEach(function(bi){
     var p=beltPoint(bi.t);
     drawSteak(p.x,p.y-8,0.9,Math.sin(bi.t*40)*0.15);
@@ -1730,12 +1731,12 @@ function drawWoodPile(){
     var lx=x-36+(i%3)*34,ly=y+6-Math.floor(i/3)*17;
     drawLog(lx,ly,1.15,0);
   }
-  label(x,y-44,'🪵 賣木頭 $'+logPrice(),17,'#ffe9a8');
+  label(x,y-44,'Sell logs $'+logPrice(),17,'#ffe9a8');
   if(G.woodCash>0){
     var layers=clamp(Math.ceil(G.woodCash/25),1,9);
     for(i=0;i<layers;i++)
       drawCashBundle(WOODCASH.x+(i%2?5:-5),WOODCASH.y+8-i*10.5,1.2,0);
-    label(WOODCASH.x,WOODCASH.y-24-layers*10.5+Math.sin(timeNow*5)*4,'💵 $'+G.woodCash,20,'#57e878');
+    label(WOODCASH.x,WOODCASH.y-24-layers*10.5+Math.sin(timeNow*5)*4,'$'+G.woodCash,20,'#57e878');
   }
 }
 function drawFurnace(){
@@ -1756,9 +1757,9 @@ function drawFurnace(){
   ctx.fillStyle='rgba(255,130,30,'+glow+')';rr(x-18,y-26,36,42,16);ctx.fill();
   ctx.fillStyle='rgba(255,210,90,'+glow+')';rr(x-10,y-16,20,30,11);ctx.fill();
   drawCoal(x-34,y+22,0.9,0.3);drawCoal(x+34,y+24,0.85,-0.4);drawCoal(x,y+30,0.8,0.9);
-  label(x,y-122,'🏭 熔爐 Lv.'+G.furnaceLv+(G.fuel>0?' 🔥'+Math.ceil(G.fuel)+'s':' 丟煤進來'),16,'#ffd94d');
+  label(x,y-122,'Furnace Lv.'+G.furnaceLv+(G.fuel>0?' Fuel '+Math.ceil(G.fuel)+'s':' Add coal'),16,'#ffd94d');
   var fp=padOf('furnace'),fc=fp?padCost(fp):null;
-  if(fc!==null)label(x,y+58,'升級 💵 '+(fc-fp.paid),16,'#ffffff');
+  if(fc!==null)label(x,y+58,'Upgrade $'+(fc-fp.paid),16,'#ffffff');
   else if(G.furnaceLv>=3)label(x,y+58,'MAX',16,'#ffd94d');
 }
 function drawIceMan(im){
@@ -1783,7 +1784,7 @@ function drawIceMan(im){
   ctx.strokeStyle='rgba(255,255,255,0.8)';ctx.lineWidth=2.5;
   ctx.beginPath();ctx.moveTo(x-26,y-96+melt*26);ctx.lineTo(x-8,y-58);ctx.lineTo(x-20,y-30);ctx.stroke();
   ctx.beginPath();ctx.moveTo(x+22,y-90+melt*26);ctx.lineTo(x+8,y-52);ctx.stroke();
-  label(x,y-122,'🧊 維京人 🍖'+im.gotMeat+'/'+im.needMeat+' ⬛'+im.gotCoal+'/'+im.needCoal,16,'#dff2fd');
+  label(x,y-122,'Viking  Steak '+im.gotMeat+'/'+im.needMeat+'  Coal '+im.gotCoal+'/'+im.needCoal,16,'#dff2fd');
 }
 function drawCoalRock(r){
   ellipse(r.x,r.y+6,36*r.s,11*r.s,'rgba(90,130,165,0.32)');
@@ -1800,7 +1801,7 @@ function drawCoalRock(r){
   drawCoal(-16,-14,0.85,0.5);drawCoal(16,-20,0.75,-0.4);drawCoal(4,-32,0.65,0.9);
   ellipse(-2,-42,20,6.5,'rgba(255,255,255,0.9)');
   ctx.restore();
-  label(r.x,r.y-62*r.s,'⬛ 煤礦',15,'#dff2fd');
+  label(r.x,r.y-62*r.s,'Coal',15,'#dff2fd');
 }
 function drawRaider(r){
   drawStack(r);
@@ -1814,7 +1815,7 @@ function drawRaider(r){
     ctx.fillStyle='#6e1f1f';rr(bx,by,bw,5,3);ctx.fill();
     ctx.fillStyle='#ff3b30';
     if(r.hp>0)rr(bx,by,Math.max(4,bw*clamp(r.hp/r.maxHp,0,1)),5,3),ctx.fill();
-    label(r.x,by-8,'🚨 搶肉賊',14,'#ff8a7a');
+    label(r.x,by-8,'Thief',14,'#ff8a7a');
   }
 }
 function drawCounter(){
@@ -1841,14 +1842,14 @@ function drawCounter(){
   /* stock steaks piled on the grill */
   var st=Math.min(sell.stock,20);
   for(i=0;i<st;i++)drawSteak(x-62+(i%5)*27,y-38-Math.floor(i/5)*13,0.82,-0.18);
-  if(sell.stock>0)label(x,y+62,'肉排 ×'+sell.stock,16,'#ffd94d');
+  if(sell.stock>0)label(x,y+62,'Steak ×'+sell.stock,16,'#ffd94d');
   /* cash pile growing on the blue pad */
   if(sell.cashPile>0){
     var layers=clamp(Math.ceil(sell.cashPile/25),1,9);
     for(i=0;i<layers;i++)
       drawCashBundle(CASHPAD.x+(i%2?5:-5),CASHPAD.y+8-i*10.5,1.25,0);
     var bob=Math.sin(timeNow*5)*4;
-    label(CASHPAD.x,CASHPAD.y-26-layers*10.5+bob,'💵 $'+sell.cashPile,21,'#57e878');
+    label(CASHPAD.x,CASHPAD.y-26-layers*10.5+bob,'$'+sell.cashPile,21,'#57e878');
   }
 }
 function drawPad(p){
@@ -1873,14 +1874,14 @@ function drawPad(p){
     rr(-56,42-84*clamp(p.paid/cost,0,1),112,84*clamp(p.paid/cost,0,1),12);ctx.fill();}
   if(!(p.kind==='turret'&&G.turretLv>0)){
     var icon=p.icon;
-    if(p.kind==='weapon')icon=['🪓','⚔️','👑','❄️','🔥','🔥'][Math.min(5,G.weaponLv)];
+    
     ctx.font='36px sans-serif';ctx.textAlign='center';ctx.fillText(icon,0,14);
   }
   ctx.restore();
   if(cost===null)label(p.x,p.y-58,'MAX',20,'#ffd94d');
   else{
     var remain=cost-p.paid;
-    label(p.x,p.y-58,'💵 '+remain,21,afford?'#57e878':'#ffffff');
+    label(p.x,p.y-58,'$'+remain,21,afford?'#57e878':'#ffffff');
   }
 }
 function drawTurret(p){
@@ -1898,7 +1899,7 @@ function drawTurret(p){
   ctx.restore();
   circle(0,-84,17,'#5a6b7a');circle(0,-84,10,'#71859a');
   ctx.restore();
-  label(p.x,p.y-128,'🗼 Lv.'+G.turretLv,15,'#dff2fd');
+  label(p.x,p.y-128,'Turret Lv.'+G.turretLv,15,'#dff2fd');
 }
 function drawTree(t){
   ellipse(t.x,t.y+6,34*t.s,10*t.s,'rgba(90,130,165,0.30)');
@@ -2049,7 +2050,7 @@ function drawPlayer(){
   drawPerson(player,'#1f6fd0',pop,true);
   if(player.scareT>0){
     ctx.font='30px sans-serif';ctx.textAlign='center';
-    ctx.fillText('😱',player.x,player.y-104-player.carry.length*2);
+    ctx.font='900 30px sans-serif';ctx.fillStyle='#ff5a4a';ctx.fillText('!!',player.x,player.y-104-player.carry.length*2);
   }
 }
 function drawWorker(w){
@@ -2061,7 +2062,7 @@ function drawWorker(w){
 }
 function drawCustomer(c){
   drawPerson(c,c.coat,0.9,false);
-  var txt=c.checkT>0?'✅':'🍖 ×'+Math.max(0,c.want);
+  var txt=c.checkT>0?'✓':'Steak ×'+Math.max(0,c.want);
   ctx.font='800 15px "PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif';
   var w=ctx.measureText(txt).width+18;
   ctx.fillStyle='rgba(255,255,255,0.97)';rr(c.x-w/2,c.y-118,w,26,13);ctx.fill();
@@ -2118,7 +2119,7 @@ function drawBear(b){
     ctx.fillStyle='#6e1f1f';rr(bx,by,bw,5,3);ctx.fill();
     ctx.fillStyle='#ff3b30';
     if(b.hp>0)rr(bx,by,Math.max(5,bw*clamp(b.hp/b.maxHp,0,1)),5,3),ctx.fill();
-    if(b.boss)label(b.x,by-10,'👑 熊王',17,'#ffd94d');
+    if(b.boss)label(b.x,by-10,'Bear King',17,'#ffd94d');
   }
 }
 function drawBolt(bl){
@@ -2479,7 +2480,7 @@ function drawCoalRock(r){
   sShadow(r.x+4,r.y+6,38*r.s,11*r.s,0.3);
   var sx=r.shake>0?Math.sin(timeNow*70)*2.4:0;
   blit(r.alive?sprCoalRock():sprCoalDead(),r.x+sx,r.y,r.s);
-  if(r.alive)label(r.x,r.y-64*r.s,'⬛ 煤礦',15,'#dff2fd');
+  if(r.alive)label(r.x,r.y-64*r.s,'Coal',15,'#dff2fd');
 }
 
 /* ---------------- cabin: round thatched hut ---------------- */
@@ -2735,7 +2736,7 @@ function drawGround(vx,vy,vw,vh){
     var fp=0.7+Math.sin(timeNow*4)*0.3;
     ctx.fillStyle='rgba(180,230,255,0.42)';ctx.beginPath();ctx.ellipse(F.x,F.y+16,54,26,0,0,6.2832);ctx.fill();
     ctx.strokeStyle='rgba(255,255,255,'+fp+')';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(F.x,F.y+16,54,26,0,0,6.2832);ctx.stroke();
-    label(F.x,F.y-34,'🎣 釣魚',18,'#ffffff');
+    label(F.x,F.y-34,'Fishing',18,'#ffffff');
     if(player.fishing===F){
       var bobY=F.y+52+Math.sin(timeNow*6)*4;
       ctx.strokeStyle='rgba(23,50,74,0.7)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(player.x+player.face*26,player.y-64);
@@ -2778,7 +2779,7 @@ function drawGate(){
   gRR(GATE.x-78,GATE.y-116,156,38,11,'#b97c44',2.6);
   ctx.fillStyle='#fff6dc';ctx.font='900 19px "PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif';ctx.textAlign='center';
   ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle='rgba(80,44,16,0.8)';
-  var ttl=G.villageLv>=5?'👑 豪華雪原小鎮':G.villageLv>=3?'🏘️ 雪原村莊 Lv.'+G.villageLv:'🐻‍❄️ 雪原營地';
+  var ttl=G.villageLv>=5?'Grand Snow Town':G.villageLv>=3?'Snow Village Lv.'+G.villageLv:'Snow Camp';
   ctx.strokeText(ttl,GATE.x,GATE.y-90);ctx.fillText(ttl,GATE.x,GATE.y-90);ctx.lineJoin='miter';
   if(G.villageLv>=2){
     var cols=['#ff5a5a','#ffd94d','#3ddc5a','#3aa7e8','#ff8ac2'],bi,bx,by;
@@ -2840,7 +2841,7 @@ function drawWeaponRack(){
   gRR(x-44,y-58,10,74,4,'#7a4a26');gRR(x+34,y-58,10,74,4,'#7a4a26');
   gRR(x-50,y-62,100,12,5,'#a8683a');gRR(x-50,y-16,100,10,5,'#a8683a');
   ctx.save();ctx.translate(x,y-34);ctx.rotate(-0.5);ctx.scale(1.45,1.45);drawAxeShape(G.weaponLv);ctx.restore();
-  label(x,y+36,'🪓 '+weapon().name,15,'#ffe9a8');
+  label(x,y+36,weapon().name,15,'#ffe9a8');
 }
 function drawCampfire(){
   var x=FIRE.x,y=FIRE.y,i;
@@ -2870,9 +2871,9 @@ function drawFurnace(){
   var fg=ctx.createLinearGradient(0,y-26,0,y+16);fg.addColorStop(0,'rgba(255,215,100,'+glow+')');fg.addColorStop(1,'rgba(255,110,25,'+glow+')');
   ctx.fillStyle=fg;rr(x-18,y-26,36,42,16);ctx.fill();
   drawCoal(x-34,y+22,0.9,0.3);drawCoal(x+34,y+24,0.85,-0.4);drawCoal(x,y+30,0.8,0.9);
-  label(x,y-122,'🏭 熔爐 Lv.'+G.furnaceLv+(G.fuel>0?' 🔥'+Math.ceil(G.fuel)+'s':' 丟煤進來'),16,'#ffd94d');
+  label(x,y-122,'Furnace Lv.'+G.furnaceLv+(G.fuel>0?' Fuel '+Math.ceil(G.fuel)+'s':' Add coal'),16,'#ffd94d');
   var fp=padOf('furnace'),fc=fp?padCost(fp):null;
-  if(fc!==null)label(x,y+58,'升級 💵 '+(fc-fp.paid),16,'#ffffff');else if(G.furnaceLv>=3)label(x,y+58,'MAX',16,'#ffd94d');
+  if(fc!==null)label(x,y+58,'Upgrade $'+(fc-fp.paid),16,'#ffffff');else if(G.furnaceLv>=3)label(x,y+58,'MAX',16,'#ffd94d');
 }
 function drawIceMan(im){
   var x=im.x,y=im.y;sShadow(x+3,y+10,48,13,0.36);
@@ -2888,7 +2889,7 @@ function drawIceMan(im){
   ctx.beginPath();ctx.roundRect(x-40,y-104+melt*26,80,112-melt*26,18);ctx.fillStyle=ig;ctx.fill();
   ctx.lineWidth=3.5;ctx.strokeStyle='rgba(235,252,255,0.95)';ctx.stroke();
   ctx.strokeStyle='rgba(255,255,255,0.85)';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(x-26,y-96+melt*26);ctx.lineTo(x-8,y-58);ctx.lineTo(x-20,y-30);ctx.stroke();
-  label(x,y-122,'🧊 維京人 🍖'+im.gotMeat+'/'+im.needMeat+' ⬛'+im.gotCoal+'/'+im.needCoal,16,'#dff2fd');
+  label(x,y-122,'Viking  Steak '+im.gotMeat+'/'+im.needMeat+'  Coal '+im.gotCoal+'/'+im.needCoal,16,'#dff2fd');
 }
 function drawWoodPile(){
   var x=WOODPAD.x,y=WOODPAD.y,i;
@@ -2897,10 +2898,10 @@ function drawWoodPile(){
   ctx.fillStyle='rgba(255,255,255,'+(0.26*pulse+0.14)+')';rr(x-58,y-30,116,64,14);ctx.fill();
   ctx.strokeStyle='rgba(255,255,255,'+pulse+')';ctx.lineWidth=4;rr(x-58,y-30,116,64,14);ctx.stroke();
   for(i=0;i<7;i++)drawLog(x-36+(i%3)*34,y+6-Math.floor(i/3)*17,1.15,0);
-  label(x,y-44,'🪵 賣木頭 $'+logPrice(),17,'#ffe9a8');
+  label(x,y-44,'Sell logs $'+logPrice(),17,'#ffe9a8');
   if(G.woodCash>0){var layers=clamp(Math.ceil(G.woodCash/25),1,9);
     for(i=0;i<layers;i++)drawCashBundle(WOODCASH.x+(i%2?5:-5),WOODCASH.y+8-i*10.5,1.2,0);
-    label(WOODCASH.x,WOODCASH.y-24-layers*10.5+Math.sin(timeNow*5)*4,'💵 $'+G.woodCash,20,'#57e878');}
+    label(WOODCASH.x,WOODCASH.y-24-layers*10.5+Math.sin(timeNow*5)*4,'$'+G.woodCash,20,'#57e878');}
 }
 function drawTurret(p){
   var pop=1+Math.sin(Math.min(1,p.popT)*Math.PI)*0.22;
@@ -2910,7 +2911,7 @@ function drawTurret(p){
   gRR(-38,-72,76,18,8,'#7a4a26');gEll(0,-74,38,9,'#ffffff');
   ctx.save();ctx.translate(0,-84);ctx.rotate(p.aim||-Math.PI/2);gRR(-6,-34,12,38,5,'#52667a',2);gRR(-8,-42,16,12,4,'#34465a',2);ctx.restore();
   gCircle(0,-84,17,'#6a7c8e');gCircle(0,-84,10,'#8499ae');ctx.restore();
-  label(p.x,p.y-128,'🗼 Lv.'+G.turretLv,15,'#dff2fd');
+  label(p.x,p.y-128,'Turret Lv.'+G.turretLv,15,'#dff2fd');
 }
 var BELT_PATH=[[1010,492],[1440,492],[1440,884],[952,900]];
 function beltPoint(t){
@@ -2937,7 +2938,7 @@ function drawBelt(){
   var pulse=0.75+Math.sin(timeNow*4.5)*0.25;
   ctx.fillStyle='rgba(255,255,255,'+(0.3*pulse+0.18)+')';rr(BELTHEAD.x-50,BELTHEAD.y-34,100,68,14);ctx.fill();
   ctx.strokeStyle='rgba(255,255,255,'+pulse+')';ctx.lineWidth=4;rr(BELTHEAD.x-50,BELTHEAD.y-34,100,68,14);ctx.stroke();
-  label(BELTHEAD.x,BELTHEAD.y-48,'🎞️ 丟肉',17,'#ffd94d');
+  label(BELTHEAD.x,BELTHEAD.y-48,'Drop steak',17,'#ffd94d');
   beltItems.forEach(function(bi){var p=beltPoint(bi.t);drawSteak(p.x,p.y-8,0.9,Math.sin(bi.t*40)*0.15);});
 }
 
@@ -2963,11 +2964,11 @@ function drawCounter(){
   ctx.strokeText('SELL $'+steakPrice(),x,y-122);ctx.fillText('SELL $'+steakPrice(),x,y-122);ctx.lineJoin='miter';
   var st=Math.min(sell.stock,20);
   for(i=0;i<st;i++)drawSteak(x-62+(i%5)*27,y-38-Math.floor(i/5)*13,0.82,-0.18);
-  if(sell.stock>0)label(x,y+62,'肉排 ×'+sell.stock,16,'#ffd94d');
+  if(sell.stock>0)label(x,y+62,'Steak ×'+sell.stock,16,'#ffd94d');
   if(sell.cashPile>0){
     var layers=clamp(Math.ceil(sell.cashPile/25),1,9);
     for(i=0;i<layers;i++)drawCashBundle(CASHPAD.x+(i%2?5:-5),CASHPAD.y+8-i*10.5,1.25,0);
-    label(CASHPAD.x,CASHPAD.y-26-layers*10.5+Math.sin(timeNow*5)*4,'💵 $'+sell.cashPile,21,'#57e878');}
+    label(CASHPAD.x,CASHPAD.y-26-layers*10.5+Math.sin(timeNow*5)*4,'$'+sell.cashPile,21,'#57e878');}
 }
 
 /* ---------------- build pads ---------------- */
@@ -2988,13 +2989,13 @@ function drawPad(p){
   if(p.paid>0&&cost){var fr=clamp(p.paid/cost,0,1),fg=ctx.createLinearGradient(0,42,0,-42);fg.addColorStop(0,'rgba(47,224,90,0.5)');fg.addColorStop(1,'rgba(140,255,160,0.34)');
     ctx.fillStyle=fg;rr(-56,42-84*fr,112,84*fr,15);ctx.fill();}
   if(!(p.kind==='turret'&&G.turretLv>0)){
-    var icon=p.icon;if(p.kind==='weapon')icon=['🪓','⚔️','👑','❄️','🔥','🔥'][Math.min(5,G.weaponLv)];
+    
     ctx.shadowColor='rgba(0,0,0,0.4)';ctx.shadowBlur=7;ctx.shadowOffsetY=4;
-    ctx.font='34px sans-serif';ctx.textAlign='center';ctx.fillText(icon,0,31);
+    padIcon(p.kind);
     ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;}
   ctx.restore();
   if(cost===null)label(p.x,p.y-14,'MAX',20,'#ffd94d');
-  else{var txt='💵 '+(cost-p.paid);
+  else{var txt='$'+(cost-p.paid);
     ctx.font='900 18px "PingFang TC","Microsoft JhengHei",sans-serif';var tw=Math.min(106,ctx.measureText(txt).width+18);
     gRR(p.x-tw/2,p.y-38,tw,25,12.5,afford?'#2aa850':'#2f4e72',2);
     ctx.fillStyle=afford?'#eaffee':'#ffffff';ctx.textAlign='center';ctx.fillText(txt,p.x,p.y-20);
@@ -3084,7 +3085,7 @@ function drawPerson(e,coat,scale,withAxe){
 }
 function drawCustomer(c){
   drawPerson(c,c.coat,0.9,false);
-  var txt=c.checkT>0?'✅':'🍖 ×'+Math.max(0,c.want);
+  var txt=c.checkT>0?'✓':'Steak ×'+Math.max(0,c.want);
   ctx.font='800 15px "PingFang TC","Microsoft JhengHei",sans-serif';
   var w=ctx.measureText(txt).width+20;
   ctx.fillStyle='rgba(40,70,110,0.25)';ctx.beginPath();ctx.roundRect(c.x-w/2+1,c.y-114,w,28,14);ctx.fill();
@@ -3097,7 +3098,7 @@ function drawCustomer(c){
 function drawRaider(r){
   drawStack(r);ctx.save();if(r.dead)ctx.globalAlpha=clamp(1-r.deadT*1.4,0,1);
   drawPerson(r,'#d02a22',1.0,true);ctx.restore();ctx.globalAlpha=1;
-  if(!r.dead){var by=r.y-96-r.carry.length*4;hpBar(r.x,by,52,r.hp/r.maxHp);label(r.x,by-8,'🚨 搶肉賊',14,'#ff8a7a');}
+  if(!r.dead){var by=r.y-96-r.carry.length*4;hpBar(r.x,by,52,r.hp/r.maxHp);label(r.x,by-8,'Thief',14,'#ff8a7a');}
 }
 function drawBear(b){
   var s=b.s,sq=b.squash>0?Math.sin((b.squash/0.24)*Math.PI):0,i;
@@ -3139,7 +3140,7 @@ function drawBear(b){
     var g=ctx.createLinearGradient(P[0]-7,P[1],P[0]+7,P[1]+12);g.addColorStop(0,'#e8fbff');g.addColorStop(1,'#59c8f0');
     ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#2b8fc4';ctx.lineWidth=1.8;ctx.stroke();});}
   ctx.restore();
-  if(!b.dead){var bw=b.boss?120:84,by=b.y-116*s;hpBar(b.x,by,bw,b.hp/b.maxHp);if(b.boss)label(b.x,by-10,'👑 熊王',17,'#ffd94d');}
+  if(!b.dead){var bw=b.boss?120:84,by=b.y-116*s;hpBar(b.x,by,bw,b.hp/b.maxHp);if(b.boss)label(b.x,by-10,'Bear King',17,'#ffd94d');}
 }
 
 /* ---------------- main render loop ---------------- */
@@ -3222,6 +3223,55 @@ function frame(ts){
   var hb=ctx.createLinearGradient(0,H*0.84,0,H);hb.addColorStop(0,'rgba(176,218,248,0)');hb.addColorStop(1,'rgba(176,218,248,0.3)');ctx.fillStyle=hb;ctx.fillRect(0,H*0.84,W,H*0.16);
   var vg=ctx.createRadialGradient(W/2,H*0.45,Math.min(W,H)*0.42,W/2,H*0.55,Math.max(W,H)*0.8);
   vg.addColorStop(0,'rgba(255,255,255,0)');vg.addColorStop(1,'rgba(30,70,120,0.26)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+}
+
+
+/* ---- vector pad icons (no emoji) ---- */
+function padIcon(kind){
+  ctx.save();ctx.translate(0,14);ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.shadowColor='rgba(0,0,0,0.35)';ctx.shadowBlur=6;ctx.shadowOffsetY=3;
+  var W='#ffffff';
+  function body(c){ctx.fillStyle=c;}
+  if(kind==='weapon'){ctx.translate(-8,18);ctx.rotate(0.55);ctx.scale(0.72,0.72);drawAxeShape(Math.min(6,Math.max(1,G.weaponLv||1)));}
+  else if(kind==='lumber'){
+    body('#b9824a');ctx.beginPath();ctx.roundRect(-17,-8,34,22,6);ctx.fill();
+    body('#e6c08a');ctx.beginPath();ctx.ellipse(-14,3,6,11,0,0,6.2832);ctx.fill();
+    ctx.strokeStyle='#8a5a2c';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(-14,3,3,6,0,0,6.2832);ctx.stroke();}
+  else if(kind==='bag'){
+    body('#e8452f');ctx.beginPath();ctx.roundRect(-14,-12,28,32,9);ctx.fill();
+    ctx.shadowColor='transparent';body('#b82a1a');ctx.beginPath();ctx.roundRect(-14,-12,28,12,7);ctx.fill();
+    body('#ffd94d');ctx.beginPath();ctx.roundRect(-8,8,16,8,3);ctx.fill();}
+  else if(kind==='turret'){
+    body('#9fb4c8');ctx.beginPath();ctx.moveTo(-12,20);ctx.lineTo(-7,-4);ctx.lineTo(7,-4);ctx.lineTo(12,20);ctx.closePath();ctx.fill();
+    body('#6f879e');ctx.beginPath();ctx.roundRect(-13,-12,26,10,3);ctx.fill();
+    ctx.strokeStyle=W;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(14,-18);ctx.stroke();}
+  else if(kind==='hunter'){
+    body('#ffd7b0');ctx.beginPath();ctx.arc(0,-6,9,0,6.2832);ctx.fill();
+    body('#2f7be0');ctx.beginPath();ctx.moveTo(-14,20);ctx.quadraticCurveTo(-14,4,0,4);ctx.quadraticCurveTo(14,4,14,20);ctx.closePath();ctx.fill();
+    body('#1f4f9a');ctx.beginPath();ctx.arc(0,-9,9,3.5,6.0);ctx.fill();}
+  else if(kind==='furnace'){
+    body('#5a6572');ctx.beginPath();ctx.roundRect(-15,-6,30,26,6);ctx.fill();
+    ctx.shadowColor='transparent';body('#222a33');ctx.beginPath();ctx.roundRect(-9,4,18,12,4);ctx.fill();
+    body('#ff8a2e');ctx.beginPath();ctx.moveTo(0,-14);ctx.quadraticCurveTo(8,-4,0,10);ctx.quadraticCurveTo(-8,-2,0,-14);ctx.fill();}
+  else if(kind==='grill'){
+    body('#ff8a2e');ctx.beginPath();ctx.moveTo(0,-16);ctx.quadraticCurveTo(16,2,7,16);ctx.quadraticCurveTo(0,22,-7,16);ctx.quadraticCurveTo(-16,2,0,-16);ctx.fill();
+    ctx.shadowColor='transparent';body('#ffd94d');ctx.beginPath();ctx.moveTo(0,-2);ctx.quadraticCurveTo(7,6,3,14);ctx.quadraticCurveTo(0,17,-3,14);ctx.quadraticCurveTo(-7,6,0,-2);ctx.fill();}
+  else if(kind==='village'){
+    body('#c9633a');ctx.beginPath();ctx.moveTo(-18,0);ctx.lineTo(0,-18);ctx.lineTo(18,0);ctx.closePath();ctx.fill();
+    body('#f2e2c4');ctx.beginPath();ctx.rect(-13,0,26,20);ctx.fill();
+    ctx.shadowColor='transparent';body('#8a5a2c');ctx.beginPath();ctx.roundRect(-4,8,8,12,2);ctx.fill();}
+  else if(kind==='expand'){
+    ctx.strokeStyle='#cfd8e3';ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,-2,9,3.14159,6.2832);ctx.lineTo(9,6);ctx.moveTo(-9,-2);ctx.lineTo(-9,6);ctx.stroke();
+    body('#ffd94d');ctx.beginPath();ctx.roundRect(-14,4,28,18,5);ctx.fill();
+    ctx.shadowColor='transparent';body('#8a5a00');ctx.beginPath();ctx.arc(0,12,3,0,6.2832);ctx.fill();}
+  else if(kind==='belt'){
+    body('#4a5663');ctx.beginPath();ctx.roundRect(-20,2,40,14,7);ctx.fill();
+    ctx.shadowColor='transparent';body('#9fb4c8');ctx.beginPath();ctx.arc(-13,9,4,0,6.2832);ctx.arc(13,9,4,0,6.2832);ctx.fill();
+    body('#e8452f');ctx.beginPath();ctx.roundRect(-8,-10,16,10,5);ctx.fill();}
+  else if(kind==='porter'){
+    body('#d9a35a');ctx.beginPath();ctx.moveTo(-17,0);ctx.lineTo(17,0);ctx.lineTo(12,20);ctx.lineTo(-12,20);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#a8742e';ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,0,12,3.14159,6.2832);ctx.stroke();}
+  ctx.restore();
 }
 
 newGame();
