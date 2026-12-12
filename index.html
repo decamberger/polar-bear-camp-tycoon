@@ -3388,9 +3388,10 @@ function drawPrints(vx,vy,vw,vh){
     lastPrint.x=player.x;lastPrint.y=player.y;if(prints.length>70)prints.shift();}
   prints=prints.filter(function(q){return timeNow-q.t<7;});
   prints.forEach(function(q){
-    ctx.fillStyle='rgba(110,150,200,'+(0.34*(1-(timeNow-q.t)/7))+')';
+    ctx.fillStyle='rgba(90,130,190,'+(0.55*(1-(timeNow-q.t)/7))+')';
     ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.a);ctx.beginPath();ctx.ellipse(0,0,8,4.4,0,0,6.2832);ctx.fill();ctx.restore();});
   /* ice glints on the snow */
+  ctx.save();
   var cs=150,x0=Math.floor(vx/cs),x1=Math.floor((vx+vw)/cs),y0=Math.floor(vy/cs),y1=Math.floor((vy+vh)/cs);
   for(var gx=x0;gx<=x1;gx++)for(var gy=y0;gy<=y1;gy++){
     var h=Math.sin(gx*127.1+gy*311.7)*43758.5453;h-=Math.floor(h);
@@ -3398,9 +3399,10 @@ function drawPrints(vx,vy,vw,vh){
     var px=gx*cs+h*cs,py=gy*cs+((h*7)%1)*cs;
     if(insideCamp(px,py))continue;
     var tw=Math.sin(timeNow*2.2+h*40);if(tw<0.2)continue;
-    var r=2.5+tw*3.2;ctx.fillStyle='rgba(255,255,255,'+(0.55*tw)+')';
+    var r=3.4+tw*4.2;ctx.fillStyle='rgba(255,255,255,'+(0.8*tw)+')';ctx.shadowColor='rgba(160,215,255,0.9)';ctx.shadowBlur=6;
     ctx.beginPath();ctx.moveTo(px,py-r*1.9);ctx.lineTo(px+r*0.35,py-r*0.35);ctx.lineTo(px+r*1.9,py);ctx.lineTo(px+r*0.35,py+r*0.35);
     ctx.lineTo(px,py+r*1.9);ctx.lineTo(px-r*0.35,py+r*0.35);ctx.lineTo(px-r*1.9,py);ctx.lineTo(px-r*0.35,py-r*0.35);ctx.closePath();ctx.fill();}
+  ctx.restore();
 }
 var _drawGround0=drawGround;
 drawGround=function(vx,vy,vw,vh){_drawGround0(vx,vy,vw,vh);drawPrints(vx,vy,vw,vh);};
@@ -3465,6 +3467,32 @@ function drawCustomer(c){
   ctx.beginPath();ctx.moveTo(c.x-5,c.y-91);ctx.lineTo(c.x+5,c.y-91);ctx.lineTo(c.x,c.y-82);ctx.closePath();ctx.fillStyle='#e8f1f9';ctx.fill();
   ctx.fillStyle='#17324a';ctx.textAlign='center';ctx.fillText(txt,c.x,c.y-99);
 }
+
+
+/* ---------------- art pass 4: snow on buildings and fence ---------------- */
+var _drawCabin1=drawCabin;
+drawCabin=function(x,y){
+  _drawCabin1(x,y);
+  ctx.save();
+  ctx.fillStyle='rgba(255,255,255,0.97)';ctx.strokeStyle='rgba(120,160,205,0.7)';ctx.lineWidth=2;
+  [[-62,-70,34,12],[-30,-86,40,14],[14,-90,42,14],[52,-72,34,12],[0,-100,36,12]].forEach(function(B){
+    ctx.beginPath();ctx.ellipse(x+B[0],y+B[1],B[2],B[3],0,0,6.2832);ctx.fill();ctx.stroke();});
+  ctx.fillStyle='rgba(235,248,255,0.95)';
+  for(var ix=-84;ix<=84;ix+=16){var il=8+((Math.abs(ix)*7)%9);
+    ctx.beginPath();ctx.moveTo(x+ix-4,y-30);ctx.lineTo(x+ix+4,y-30);ctx.lineTo(x+ix,y-30+il);ctx.closePath();ctx.fill();}
+  ctx.restore();
+};
+function drawFenceDrifts(){
+  var segs=[[CAMP.x1,CAMP.y1-2,CAMP.x2,CAMP.y1-2],[CAMP.x1,CAMP.y2+8,CAMP.x2,CAMP.y2+8]];
+  segs.forEach(function(sg){
+    for(var x=sg[0];x<=sg[2];x+=64){
+      var h=Math.sin(x*12.9898+sg[1]*78.233)*43758.5453;h-=Math.floor(h);
+      if(Math.abs(x-GATE.x)<80&&sg[1]<CAMP.y1)continue;
+      ctx.fillStyle='rgba(255,255,255,0.9)';ctx.beginPath();ctx.ellipse(x+h*20,sg[1]+10,34+h*18,9+h*5,0,0,6.2832);ctx.fill();
+      ctx.fillStyle='rgba(150,190,230,0.35)';ctx.beginPath();ctx.ellipse(x+h*20+6,sg[1]+14,30+h*14,6,0,0,6.2832);ctx.fill();}});
+}
+var _drawGround1=drawGround;
+drawGround=function(vx,vy,vw,vh){_drawGround1(vx,vy,vw,vh);drawFenceDrifts();};
 
 newGame();
 (function(){
