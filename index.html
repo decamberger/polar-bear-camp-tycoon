@@ -186,7 +186,7 @@ function newGame(){
     {kind:'bag',    x:612, y:852,icon:'🎒',label:'Bigger Backpack'},
     {kind:'turret', x:1108,y:540,icon:'🗼',label:'Build Turret'},
     {kind:'hunter', x:1108,y:660,icon:'🧑',label:'Hire Hunter'},
-    {kind:'furnace',x:1108,y:756,icon:'🏭',label:'Build Furnace'},
+    {kind:'furnace',x:1108,y:756,icon:'🏭',label:'Build Stove'},
     {kind:'grill',  x:1108,y:852,icon:'🔥',label:'Upgrade Grill'},
     {kind:'village',x:860, y:588,icon:'🏘️',label:'Upgrade Camp'},
     {kind:'expand', x:1296,y:705,icon:'🔒',label:'Expand Camp'},
@@ -234,8 +234,8 @@ function newGame(){
 function padCost(p){
   if(p.locked)return null;
   switch(p.kind){
-    case 'weapon':return G.weaponLv>=6?null:Math.round(50*Math.pow(2.1,G.weaponLv-1)/5)*5;
-    case 'bag':return G.bagLv>=6?null:Math.round(25*Math.pow(2.0,G.bagLv-1)/5)*5;
+    case 'weapon':return G.weaponLv>=6?null:Math.round(35*Math.pow(2.1,G.weaponLv-1)/5)*5;
+    case 'bag':return G.bagLv>=6?null:Math.round(15*Math.pow(2.0,G.bagLv-1)/5)*5;
     case 'hunter':return G.hunters>=5?null:Math.round(100*Math.pow(2.0,G.hunters)/5)*5;
     case 'lumber':return G.lumberjacks>=3?null:[80,180,380][G.lumberjacks];
     case 'porter':return G.porters>=3?null:[150,320,650][G.porters];
@@ -274,7 +274,7 @@ function applyPad(p){
   if(p.kind==='lumber'){G.lumberjacks++;addWorker('lumber',p.x,p.y);floatText(p.x,p.y-110,'Lumberjack joined! Chops trees for wood','#ffd94d',26);}
   if(p.kind==='porter'){G.porters++;addWorker('porter',p.x,p.y);floatText(p.x,p.y-110,'Porter joined! Carries steak to the counter','#ffd94d',26);}
   if(p.kind==='furnace'){G.furnaceLv++;p.popT=1;
-    floatText(p.x,p.y-110,G.furnaceLv===1?'Furnace built! Burn coal to raise prices':'Furnace Lv.'+G.furnaceLv+'!','#ffd94d',26);}
+    floatText(p.x,p.y-110,G.furnaceLv===1?'Stove built! Burn coal to raise prices':'Stove Lv.'+G.furnaceLv+'!','#ffd94d',26);}
   if(p.kind==='belt'){G.belt=true;p.popT=1;
     floatText(BELTHEAD.x,BELTHEAD.y-90,'Conveyor online! Drop steak here','#ffd94d',26);
     starBurst(BELTHEAD.x,BELTHEAD.y-30);starBurst(1440,700);starBurst(COUNTER.x,COUNTER.y-60);}
@@ -664,7 +664,7 @@ function hitBear(b,amt,dir,big){
 function killBear(b){
   b.dead=true;b.deadT=0;G.kills++;
   bearScaleHint=b.s;
-  var meats=b.boss?26:9;
+  var meats=b.boss?34:15;
   for(var i=0;i<meats;i++)dropMeat(b.x+rand(-34,34),b.y+rand(-8,18),rand(0,Math.PI*2),true);
   if(b.boss)for(var ci=0;ci<10;ci++)dropItem('cash',b.x+rand(-40,40),b.y,rand(0,Math.PI*2),true);
   snowPuff(b.x,b.y-20,34);starBurst(b.x,b.y-62*b.s);
@@ -835,8 +835,8 @@ function update(dt){
   }
   spawnT-=dt;
   var alive=bears.filter(function(b){return !b.dead;}).length;
-  if(spawnT<=0){spawnT=2.4;
-    if(alive<5+Math.min(5,Math.floor(G.kills/8)))spawnBearEdge();}
+  if(spawnT<=0){spawnT=1.4;
+    if(alive<8+Math.min(6,Math.floor(G.kills/6)))spawnBearEdge();}
 
   /* --- ground meat: bounce, settle, stream onto your back --- */
   for(var j=items.length-1;j>=0;j--){
@@ -1343,7 +1343,7 @@ function goal(){
   if(carryType(player,'log')>=8)
     return{x:WOODPAD.x,y:WOODPAD.y,txt:'Bring logs to the wood pile to sell'};
   if(carryType(player,'coal')>=4&&G.furnaceLv>0)
-    return{x:FURNACE.x,y:FURNACE.y,txt:'Throw coal in the furnace to raise prices!'};
+    return{x:FURNACE.x,y:FURNACE.y,txt:'Throw coal in the stove to raise prices!'};
   if(meat>=Math.min(10,bagCap())||(meat>0&&G.sold===0))
     return{x:SELLPAD.x,y:SELLPAD.y,txt:'Stand on the SELL pad to sell your steaks'};
   if((sell.cashPile>=25||G.woodCash>=25)&&meat===0)
@@ -1757,7 +1757,7 @@ function drawFurnace(){
   ctx.fillStyle='rgba(255,130,30,'+glow+')';rr(x-18,y-26,36,42,16);ctx.fill();
   ctx.fillStyle='rgba(255,210,90,'+glow+')';rr(x-10,y-16,20,30,11);ctx.fill();
   drawCoal(x-34,y+22,0.9,0.3);drawCoal(x+34,y+24,0.85,-0.4);drawCoal(x,y+30,0.8,0.9);
-  label(x,y-122,'Furnace Lv.'+G.furnaceLv+(G.fuel>0?' Fuel '+Math.ceil(G.fuel)+'s':' Add coal'),16,'#ffd94d');
+  label(x,y-122,'Stove Lv.'+G.furnaceLv+(G.fuel>0?' Fuel '+Math.ceil(G.fuel)+'s':' Add coal'),16,'#ffd94d');
   var fp=padOf('furnace'),fc=fp?padCost(fp):null;
   if(fc!==null)label(x,y+58,'Upgrade $'+(fc-fp.paid),16,'#ffffff');
   else if(G.furnaceLv>=3)label(x,y+58,'MAX',16,'#ffd94d');
@@ -2047,7 +2047,7 @@ function drawStack(e){
 function drawPlayer(){
   drawStack(player);
   var pop=1+Math.sin(Math.min(1,player.popT)*Math.PI)*0.16;
-  drawPerson(player,'#1f6fd0',pop,true);
+  drawPerson(player,'#e8832a',pop,true);
   if(player.scareT>0){
     ctx.font='30px sans-serif';ctx.textAlign='center';
     ctx.font='900 30px sans-serif';ctx.fillStyle='#ff5a4a';ctx.fillText('!!',player.x,player.y-104-player.carry.length*2);
@@ -2871,7 +2871,7 @@ function drawFurnace(){
   var fg=ctx.createLinearGradient(0,y-26,0,y+16);fg.addColorStop(0,'rgba(255,215,100,'+glow+')');fg.addColorStop(1,'rgba(255,110,25,'+glow+')');
   ctx.fillStyle=fg;rr(x-18,y-26,36,42,16);ctx.fill();
   drawCoal(x-34,y+22,0.9,0.3);drawCoal(x+34,y+24,0.85,-0.4);drawCoal(x,y+30,0.8,0.9);
-  label(x,y-122,'Furnace Lv.'+G.furnaceLv+(G.fuel>0?' Fuel '+Math.ceil(G.fuel)+'s':' Add coal'),16,'#ffd94d');
+  label(x,y-122,'Stove Lv.'+G.furnaceLv+(G.fuel>0?' Fuel '+Math.ceil(G.fuel)+'s':' Add coal'),16,'#ffd94d');
   var fp=padOf('furnace'),fc=fp?padCost(fp):null;
   if(fc!==null)label(x,y+58,'Upgrade $'+(fc-fp.paid),16,'#ffffff');else if(G.furnaceLv>=3)label(x,y+58,'MAX',16,'#ffd94d');
 }
@@ -3059,6 +3059,12 @@ function drawPerson(e,coat,scale,withAxe){
     armA=ph<0.45?lerp(0.5,-2.35,ph/0.45):lerp(-2.35,0.85,(ph-0.45)/0.22>1?1:(ph-0.45)/0.22);
     if(ph>0.67)armA=lerp(0.85,0.5,(ph-0.67)/0.33);
   }else armA=0.5+(e.moving?Math.sin(e.walk)*0.45:Math.sin(timeNow*2+e.x)*0.06);
+  if(e===player&&e.swingT>=0){var sph=clamp(e.swingT/(e.swingDur||0.46),0,1);
+    if(sph>0.28&&sph<0.86){var sa=armA+Math.PI/2;ctx.save();ctx.translate(11,-40);
+      ctx.globalAlpha=0.85*(1-(sph-0.28)/0.58);ctx.lineCap='round';
+      ctx.shadowColor='#ffe27a';ctx.shadowBlur=16;
+      ctx.strokeStyle='rgba(255,245,190,0.95)';ctx.lineWidth=10;ctx.beginPath();ctx.arc(0,0,58,sa-1.15,sa,false);ctx.stroke();
+      ctx.strokeStyle='rgba(255,255,255,0.95)';ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,0,58,sa-0.8,sa,false);ctx.stroke();ctx.restore();}}
   ctx.save();ctx.translate(11,-40);ctx.rotate(armA);
   gRR(-5.5,0,11.5,24,5.7,coat,1.8);gCircle(0,25,6,'#e64a3a');
   if(withAxe){ctx.save();ctx.translate(0,25);ctx.rotate(0.35);var wlv=e===player?G.weaponLv:Math.min(3,G.weaponLv);
