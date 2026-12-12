@@ -3450,6 +3450,22 @@ drawStack=function(e){
   }
 };
 
+/* customer bubbles: one per cluster */
+function drawCustomer(c){
+  drawPerson(c,c.coat,0.9,false);
+  var ci=customers.indexOf(c);
+  for(var oi=0;oi<ci;oi++){if(Math.hypot(customers[oi].x-c.x,customers[oi].y-c.y)<70)return;}
+  var txt=(c.checkT>0||c.want<=0)?'✓':'Steak ×'+c.want;
+  ctx.font='800 15px "PingFang TC","Microsoft JhengHei",sans-serif';
+  var w=ctx.measureText(txt).width+20;
+  ctx.fillStyle='rgba(40,70,110,0.25)';ctx.beginPath();ctx.roundRect(c.x-w/2+1,c.y-114,w,28,14);ctx.fill();
+  var g=ctx.createLinearGradient(0,c.y-118,0,c.y-90);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#e2eef8');
+  ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(c.x-w/2,c.y-118,w,28,14);ctx.fill();
+  ctx.strokeStyle='#2b5a7d';ctx.lineWidth=2.4;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(c.x-5,c.y-91);ctx.lineTo(c.x+5,c.y-91);ctx.lineTo(c.x,c.y-82);ctx.closePath();ctx.fillStyle='#e8f1f9';ctx.fill();
+  ctx.fillStyle='#17324a';ctx.textAlign='center';ctx.fillText(txt,c.x,c.y-99);
+}
+
 newGame();
 (function(){
   var KEY='polar-bear-camp-save-v1';
