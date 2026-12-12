@@ -177,7 +177,7 @@ function newGame(){
   G={earned:0,kills:0,sold:0,weaponLv:1,bagLv:1,grillLv:1,hunters:0,turretLv:0,villageLv:1,
      lumberjacks:0,porters:0,furnaceLv:0,fuel:0,belt:false,expanded:false,woodCash:0,vikings:0,fishSold:0,logsSold:0};
   player={x:860,y:775,vx:0,vy:0,face:1,walk:0,moving:false,tilt:0,
-    atkCd:0,swingT:-1,swingTarget:null,hitDone:false,carry:[],speed:352,scareT:0,popT:0,fishT:0};
+    atkCd:0,swingT:-1,swingTarget:null,hitDone:false,carry:[],speed:352,scareT:0,popT:0,fishT:0,hp:100,maxHp:100,hurtT:0,inv:0,calmT:0};
   bears=[];items=[];workers=[];customers=[];parts=[];floats=[];bolts=[];flyers=[];projs=[];
   raiders=[];beltItems=[];
   sell={stock:0,cashPile:0};
@@ -774,6 +774,9 @@ function update(dt){
   player.x=clamp(player.x,42,WORLD.w-42);player.y=clamp(player.y,58,WORLD.h-40);
   collideWalls(player,18);
   player.scareT=Math.max(0,player.scareT-dt);
+  player.hurtT=Math.max(0,player.hurtT-dt);player.inv=Math.max(0,player.inv-dt);player.calmT+=dt;
+  player.maxHp=100+(G.villageLv-1)*20;
+  if(player.calmT>5&&player.hp<player.maxHp)player.hp=Math.min(player.maxHp,player.hp+(insideCamp(player.x,player.y)?9:2.5)*dt);
   player.atkCd-=dt;
   updateSwing(player,dt,true);
   if(player.swingT<0&&player.atkCd<=0){
@@ -825,11 +828,12 @@ function update(dt){
               var ka=Math.atan2(player.y-b.y,player.x-b.x);
               player.x+=Math.cos(ka)*110;player.y+=Math.sin(ka)*110;collideWalls(player,24);
               player.scareT=1.1;SFX.thunk(true);snowPuff(player.x,player.y+6,8);
-              floatText(player.x,player.y-110,'Ouch!','#ff8a6a',26);}}}
+              hurtPlayer((b.boss?40+blizzN*2:24+blizzN*1.5));}}}
         if(pd>84*b.s&&b.rearT<=0&&!(b.windT>0)){b.x+=Math.cos(a)*bsp*dt;b.y+=Math.sin(a)*bsp*dt;b.walk+=dt*9;}
         if(Math.abs(prey.x-b.x)>6)b.face=prey.x>b.x?1:-1;
         if(pd<72*b.s&&prey===player){ /* shove, never kill: no failure screen in the ad */
           prey.x+=Math.cos(a)*130*dt;prey.y+=Math.sin(a)*130*dt;
+          hurtPlayer((b.boss?16:10)*dt,true);
           if(prey===player&&scareCd<=0){player.scareT=1.1;scareCd=7;}}
       }else{
         b.aggro=false;
@@ -3498,6 +3502,97 @@ drawGround=function(vx,vy,vw,vh){_drawGround1(vx,vy,vw,vh);drawFenceDrifts();};
 /* ---------------- difficulty: higher prices ---------------- */
 var _padCost0=padCost;
 padCost=function(p){var c=_padCost0(p);return c===null?null:Math.round(c*1.7/5)*5;};
+
+/* ---------------- player health and death ---------------- */
+var deathT=0,deathLost=0,deathBtn={x:0,y:0,w:0,h:0},hpShown=100;
+function hurtPlayer(d,soft){
+  if(state!=='playing'||player.inv>0&&!soft)return;
+  if(player.inv>0)return;
+  d=Math.max(0.01,d);
+  player.hp-=d;player.calmT=0;
+  if(!soft){player.hurtT=0.45;player.inv=0.7;floatText(player.x,player.y-112,'-'+Math.round(d),'#ff6a5a',28);}
+  if(player.hp<=0){player.hp=0;die();}
+}
+function die(){
+  state='dead';deathT=0;deathLost=player.carry.length;
+  joy.active=false;joy.dx=0;joy.dy=0;joyBase.style.display='none';joyKnob.style.display='none';
+  snowPuff(player.x,player.y+6,16);
+  try{SFX.roar();}catch(e){}
+}
+function revive(){
+  if(state!=='dead'||deathT<0.9)return;
+  player.carry=[];
+  player.maxHp=100+(G.villageLv-1)*20;player.hp=player.maxHp;player.calmT=0;
+  player.x=860;player.y=775;player.vx=0;player.vy=0;player.scareT=0;player.swingT=-1;player.atkCd=0.4;
+  player.inv=3;player.hurtT=0;hpShown=player.hp;
+  bears.forEach(function(b){var d=Math.hypot(b.x-player.x,b.y-player.y);
+    if(d<460&&!b.dead){var a=Math.atan2(b.y-player.y,b.x-player.x);b.x=player.x+Math.cos(a)*460;b.y=player.y+Math.sin(a)*460;b.stun=1.5;b.windT=0;}});
+  cam.x=player.x;cam.y=player.y;
+  state='playing';
+}
+canvas.addEventListener('pointerdown',function(e){
+  if(state!=='dead')return;
+  var r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  if(x>=deathBtn.x&&x<=deathBtn.x+deathBtn.w&&y>=deathBtn.y&&y<=deathBtn.y+deathBtn.h)revive();
+});
+window.addEventListener('keydown',function(e){if(state==='dead'&&(e.key==='Enter'||e.key===' '))revive();});
+var _drawPlayer1=drawPlayer;
+drawPlayer=function(){
+  var blink=player.inv>0&&Math.floor(timeNow*14)%2===0;
+  if(blink)ctx.globalAlpha=0.45;
+  _drawPlayer1();
+  ctx.globalAlpha=1;
+  if(state==='playing'&&player.hp<player.maxHp-0.5){
+    var w=76,bx=player.x-w/2,by=player.y-132,f=clamp(player.hp/player.maxHp,0,1);
+    ctx.fillStyle='rgba(18,40,66,0.85)';ctx.beginPath();ctx.roundRect(bx-3,by-3,w+6,11,6);ctx.fill();
+    ctx.fillStyle='#1d4a2c';ctx.beginPath();ctx.roundRect(bx,by,w,5,3);ctx.fill();
+    ctx.fillStyle=f>0.5?'#6fe08a':(f>0.25?'#ffc44d':'#ff5a4a');ctx.beginPath();ctx.roundRect(bx,by,Math.max(4,w*f),5,3);ctx.fill();}
+};
+var _frame1=frame;
+frame=function(ts){
+  _frame1(ts);
+  var dt=0.016;
+  if(state==='dead')deathT+=dt;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  hpShown+=(player.hp-hpShown)*0.18;
+  /* hit flash and low-health pulse */
+  var low=player.hp/player.maxHp;
+  var a=0;
+  if(player.hurtT>0)a=Math.max(a,player.hurtT/0.45*0.38);
+  if(state==='playing'&&low<0.3)a=Math.max(a,(0.3-low)*0.9*(0.6+0.4*Math.sin(timeNow*8)));
+  if(a>0.01){var rg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.25,W/2,H/2,Math.max(W,H)*0.75);
+    rg.addColorStop(0,'rgba(220,30,30,0)');rg.addColorStop(1,'rgba(220,30,30,'+Math.min(0.8,a*2)+')');ctx.fillStyle=rg;ctx.fillRect(0,0,W,H);}
+  /* health bar, bottom centre */
+  if(state==='playing'){
+    var bw=Math.min(200,W*0.5),bx=W/2-bw/2,by=H-34,f=clamp(hpShown/player.maxHp,0,1);
+    ctx.fillStyle='rgba(18,40,66,0.82)';ctx.beginPath();ctx.roundRect(bx-4,by-4,bw+8,20,10);ctx.fill();
+    ctx.fillStyle='#1d4a2c';ctx.beginPath();ctx.roundRect(bx,by,bw,12,6);ctx.fill();
+    var gg=ctx.createLinearGradient(0,by,0,by+12);
+    if(f>0.5){gg.addColorStop(0,'#9af5ae');gg.addColorStop(1,'#37b955');}else if(f>0.25){gg.addColorStop(0,'#ffe08a');gg.addColorStop(1,'#f0a020');}else{gg.addColorStop(0,'#ff9a8a');gg.addColorStop(1,'#e03030');}
+    ctx.fillStyle=gg;ctx.beginPath();ctx.roundRect(bx,by,Math.max(8,bw*f),12,6);ctx.fill();
+    ctx.font='900 11px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText('HP '+Math.ceil(player.hp)+' / '+player.maxHp,W/2,by+10);}
+  /* death screen */
+  if(state==='dead'){
+    var k=Math.min(1,deathT/0.6);
+    ctx.fillStyle='rgba(20,8,16,'+(0.72*k)+')';ctx.fillRect(0,0,W,H);
+    ctx.globalAlpha=k;ctx.textAlign='center';ctx.lineJoin='round';
+    ctx.font='900 '+Math.round(Math.min(W*0.13,62))+'px "Arial Black",Impact,sans-serif';
+    ctx.lineWidth=10;ctx.strokeStyle='rgba(60,10,16,0.95)';ctx.strokeText('YOU DIED',W/2,H*0.36);
+    ctx.fillStyle='#ff5a4a';ctx.fillText('YOU DIED',W/2,H*0.36);
+    ctx.font='700 17px sans-serif';ctx.lineWidth=5;ctx.strokeStyle='rgba(20,8,16,0.9)';
+    var l1='Bears defeated: '+G.kills,l2=deathLost>0?'Lost '+deathLost+' items from your backpack':'Your backpack was empty';
+    ctx.strokeText(l1,W/2,H*0.36+40);ctx.fillStyle='#fff';ctx.fillText(l1,W/2,H*0.36+40);
+    ctx.strokeText(l2,W/2,H*0.36+66);ctx.fillStyle='#ffd9a8';ctx.fillText(l2,W/2,H*0.36+66);
+    var bw2=Math.min(220,W*0.6),bh=54,bx2=W/2-bw2/2,by2=H*0.36+96;
+    deathBtn.x=bx2;deathBtn.y=by2;deathBtn.w=bw2;deathBtn.h=bh;
+    var ready=deathT>=0.9;ctx.globalAlpha=k*(ready?1:0.45);
+    var bg=ctx.createLinearGradient(0,by2,0,by2+bh);bg.addColorStop(0,'#7be08c');bg.addColorStop(1,'#2fa650');
+    ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(bx2,by2,bw2,bh,18);ctx.fill();
+    ctx.lineWidth=3;ctx.strokeStyle='#1d6a36';ctx.stroke();
+    ctx.font='900 22px sans-serif';ctx.fillStyle='#fff';ctx.lineWidth=5;ctx.strokeStyle='rgba(20,70,40,0.9)';
+    ctx.strokeText('REVIVE',W/2,by2+35);ctx.fillText('REVIVE',W/2,by2+35);
+    ctx.globalAlpha=1;ctx.lineJoin='miter';}
+};
 
 newGame();
 (function(){
