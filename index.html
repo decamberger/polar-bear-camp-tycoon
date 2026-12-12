@@ -144,7 +144,7 @@ var state='playing', timeNow=0;
 var G,player,bears,items,workers,customers,parts,floats,bolts,flyers,projs,trees,rocks,snowflakes;
 var raiders,beltItems,coalRocks,iceMen;
 var sell,pads,cam={x:860,y:775};
-var blizzT=75,blizzOn=0,blizzK=0;
+var blizzT=75,blizzOn=0,blizzK=0,fenceHp=100,fenceBroken=false;
 var custT=0,spawnT=0,bossAt=20,depositT=0,cashT=0,payT=0,scareCd=0;
 var woodT=0,coalT=0,fishT=0,thawT=0,raidT=0,rushT=0,rushOn=0,beltT=0;
 var depositBatch=0,woodBatch=0,coalBatch=0,cashBatch=0;
@@ -805,7 +805,7 @@ function update(dt){
     if(b.stun>0){b.stun-=dt;b.windT=0;}
     else{
       var prey=null,pd=1e9;
-      if(!insideCamp(player.x,player.y)){
+      if(fenceBroken||!insideCamp(player.x,player.y)){
         pd=Math.hypot(player.x-b.x,player.y-b.y);prey=player;}
       for(var wi2=0;wi2<workers.length;wi2++){
         var we=workers[wi2];
@@ -841,10 +841,14 @@ function update(dt){
       }
     }
     b.x=clamp(b.x,58,WORLD.w-58);b.y=clamp(b.y,78,WORLD.h-52);
-    collideWalls(b,46*b.s);
+    if(!fenceBroken){collideWalls(b,46*b.s);
+      if(blizzOn>0&&!insideCamp(b.x,b.y)&&b.x>CAMP.x1-90&&b.x<CAMP.x2+90&&b.y>CAMP.y1-90&&b.y<CAMP.y2+90)fenceHp-=dt*0.4;}
   }
   if(blizzOn>0){blizzOn-=dt;if(blizzOn<=0){floatText(player.x,player.y-170,'The blizzard passes','#9fe3ff',28);blizzT=rand(110,150);}}
   else{blizzT-=dt;if(blizzT<=0){blizzOn=32;SFX.roar();floatText(player.x,player.y-170,'BLIZZARD NIGHT! Bears incoming!','#ff9d5c',30);}}
+  if(!fenceBroken&&fenceHp<=0){fenceHp=0;fenceBroken=true;SFX.roar();floatText(player.x,player.y-170,'The fence broke! Fight them off!','#ff6a5a',30);}
+  if(blizzOn<=0&&fenceHp<100){fenceHp=Math.min(100,fenceHp+dt*(4+G.turretLv*2));
+    if(fenceBroken&&fenceHp>=50){fenceBroken=false;floatText(player.x,player.y-170,'Fence repaired','#9fe3ff',28);}}
   spawnT-=dt;
   var alive=bears.filter(function(b){return !b.dead;}).length;
   if(spawnT<=0){spawnT=blizzOn>0?0.8:1.9;
@@ -3259,6 +3263,10 @@ function frame(ts){
     if(blizzOn>0){ctx.font='900 22px "PingFang TC","Microsoft JhengHei",sans-serif';ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=6;
       ctx.strokeStyle='rgba(20,36,76,0.9)';var bt='BLIZZARD NIGHT  '+Math.ceil(blizzOn)+'s';ctx.strokeText(bt,W/2,72);ctx.fillStyle='#ffb27a';ctx.fillText(bt,W/2,72);ctx.lineJoin='miter';}
   }
+  if(fenceHp<99){var fw=150,fx=W/2-fw/2,fy=88;
+    ctx.fillStyle='rgba(18,40,66,0.85)';ctx.beginPath();ctx.roundRect(fx-3,fy-3,fw+6,15,8);ctx.fill();
+    ctx.fillStyle=fenceBroken?'#e8453a':(fenceHp<35?'#ff9d3a':'#7be08c');ctx.beginPath();ctx.roundRect(fx,fy,Math.max(6,fw*fenceHp/100),9,5);ctx.fill();
+    ctx.font='900 13px "PingFang TC",sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(fenceBroken?'FENCE BROKEN':'FENCE',W/2,fy+30);}
 }
 
 
@@ -3311,6 +3319,35 @@ function padIcon(kind){
 }
 
 newGame();
+(function(){
+  var KEY='polar-bear-camp-save-v1';
+  function load(){try{var j=localStorage.getItem(KEY);return j?JSON.parse(j):null;}catch(e){return null;}}
+  var sv=load();
+  if(sv&&sv.G&&sv.v===1){
+    ['weaponLv','bagLv','grillLv','turretLv','villageLv','furnaceLv'].forEach(function(k){
+      var n=Math.floor(+sv.G[k]);if(n>=1&&n<=6)G[k]=n;else if(k==='turretLv'||k==='furnaceLv'){if(n>=0&&n<=5)G[k]=n;}});
+    G.earned=Math.max(0,+sv.G.earned||0);G.kills=Math.max(0,+sv.G.kills||0);G.sold=Math.max(0,+sv.G.sold||0);
+    bossAt=(Math.floor(G.kills/20)+1)*20;
+    if(sv.G.expanded){expandCamp();}
+    if(sv.G.belt){G.belt=true;}
+    [['hunters','hunter',5],['lumberjacks','lumber',3],['porters','porter',3]].forEach(function(t){
+      var n=Math.max(0,Math.min(t[2],Math.floor(+sv.G[t[0]]||0)));
+      if(t[0]==='porters'&&!sv.G.expanded)n=0;
+      for(var i=0;i<n;i++){G[t[0]]++;addWorker(t[1],860+i*30,820);}});
+    updateHUD();
+  }
+  function save(){
+    if(state!=='playing')return;
+    try{localStorage.setItem(KEY,JSON.stringify({v:1,G:{weaponLv:G.weaponLv,bagLv:G.bagLv,grillLv:G.grillLv,turretLv:G.turretLv,
+      villageLv:G.villageLv,furnaceLv:G.furnaceLv,hunters:G.hunters,lumberjacks:G.lumberjacks,porters:G.porters,
+      expanded:!!G.expanded,belt:!!G.belt,earned:G.earned,kills:G.kills,sold:G.sold}}));}catch(e){}
+  }
+  setInterval(save,4000);
+  var rb=document.createElement('button');rb.textContent='New game';
+  rb.style.cssText='position:fixed;left:8px;bottom:8px;z-index:20;font:700 12px sans-serif;padding:6px 10px;border-radius:12px;border:0;background:rgba(18,40,66,0.55);color:#fff;opacity:0.7';
+  rb.onclick=function(){if(confirm('Start over? Saved progress will be deleted.')){try{localStorage.removeItem(KEY);}catch(e){}location.reload();}};
+  document.body.appendChild(rb);
+})();
 requestAnimationFrame(frame);
 </script>
 </body>
